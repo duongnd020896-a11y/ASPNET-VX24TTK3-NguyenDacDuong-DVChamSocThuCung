@@ -2,6 +2,15 @@
 
 Dự án xây dựng website đặt dịch vụ chăm sóc thú cưng tại nhà bằng **ASP.NET MVC 5 trên .NET Framework 4.8**, sử dụng **Entity Framework 6**, **SQL Server**, **Forms Authentication**, **BCrypt.Net-Next**, **Bootstrap 5** và **jQuery**.
 
+## Chạy dự án trên máy mới
+
+Máy chạy dự án cần **Visual Studio 2019 hoặc 2022** với workload **ASP.NET and web development**, **.NET Framework 4.8 Developer Pack** và **SQL Server**. Nếu chưa có thư mục `packages`, NuGet sẽ khôi phục thư viện theo các phiên bản trong `ChamSocThuCung\packages.config`. Cần kết nối mạng khi các gói chưa có trong bộ nhớ đệm.
+
+1. **Mở dự án.** Nếu mã nguồn được đóng gói, giải nén vào thư mục có quyền ghi. Mở `ChamSocThuCung.sln` bằng Visual Studio.
+2. **Khôi phục thư viện.** Trong **Solution Explorer**, nhấp chuột phải vào dòng **Solution ‘ChamSocThuCung’** và chọn **Restore NuGet Packages**. Chờ NuGet tải xong. Khi thành công, thư mục `packages` xuất hiện cùng cấp với tệp `.sln`.
+3. **Thiết lập cơ sở dữ liệu.** Nếu máy chưa có `ChamSocThuCungMvc`, chạy `Database\Init_ChamSocThuCungMvc5Db.sql` trong SSMS. Chỉnh `Data Source` trong `ChamSocThuCung\Web.config` theo SQL Server của máy đang chạy, như hướng dẫn ở mục 2.
+4. **Build và chạy.** Nhấn **Ctrl + Shift + B**. Khi build thành công, chọn **IIS Express** và nhấn **F5**. Dùng địa chỉ trong trình duyệt do Visual Studio mở. Nếu trình duyệt chưa mở, xem địa chỉ phiên chạy từ biểu tượng IIS Express ở khay hệ thống.
+
 ---
 
 ## 1. Kiến trúc & Cấu trúc thư mục
@@ -12,7 +21,7 @@ Thư mục dự án\
 ├── README.md                                 # Tài liệu hướng dẫn cấu hình & chạy
 ├── Database\
 │   └── Init_ChamSocThuCungMvc5Db.sql         # Script tạo CSDL ChamSocThuCungMvc (7 bảng + dữ liệu mẫu)
-├── packages\                                 # Thư mục chứa gói NuGet sau khi restore
+├── packages\                                 # NuGet tạo sau khi khôi phục thư viện
 └── ChamSocThuCung\                           # Project ASP.NET MVC 5 (.NET Framework 4.8)
     ├── App_Start\                            # RouteConfig.cs, FilterConfig.cs
     ├── Areas\Admin\                          # Khu vực Quản trị (Area Admin)
@@ -34,7 +43,7 @@ Thư mục dự án\
 
 ## 2. Cấu hình Cơ sở dữ liệu (SQL Server)
 
-### Thiết lập lần đầu trên máy nhận dự án
+### Thiết lập cơ sở dữ liệu lần đầu
 
 1. Mở **SQL Server Management Studio (SSMS)** và kết nối vào SQL Server mà website sẽ dùng. Với SQL Server trên cùng máy, dùng tên instance đã cài, chẳng hạn `.`, `.\SQLEXPRESS` hoặc `(localdb)\MSSQLLocalDB`. Tài khoản chạy bước khởi tạo cần có quyền tạo cơ sở dữ liệu.
 2. Mở và chạy toàn bộ tệp `Database\Init_ChamSocThuCungMvc5Db.sql`. Tệp tạo cơ sở dữ liệu **`ChamSocThuCungMvc`** với 7 bảng, chỉ mục chống trùng lịch nhân viên và dữ liệu mẫu về khung giờ, dịch vụ và nhân viên.
@@ -64,30 +73,20 @@ Tài khoản `khach@petcare.vn` có sẵn 2 hồ sơ thú cưng mẫu (**Lu** - 
 
 ---
 
-## 4. Hướng dẫn Build và Chạy Project
+## 4. Xử lý lỗi khôi phục NuGet và chạy bằng dòng lệnh
 
-### Chạy bằng Visual Studio (2019 hoặc 2022)
-
-Máy nhận dự án cần cài bộ công cụ phát triển ASP.NET và .NET Framework 4.8 trong Visual Studio.
-
-1. Mở file `ChamSocThuCung.sln` bằng Visual Studio.
-2. Nếu bản tải về thiếu thư mục `packages`, nhấp chuột phải vào Solution và chọn **Restore NuGet Packages**. Giữ tệp `ChamSocThuCung\packages.config` để NuGet khôi phục đúng phiên bản.
-3. Nhấn **Ctrl + Shift + B** để Build Solution.
-4. Chọn **IIS Express**, sau đó nhấn **F5** hoặc **Ctrl + F5**. Dùng địa chỉ trên thanh trình duyệt mà Visual Studio mở cho phiên chạy. Nếu trình duyệt chưa mở, xem địa chỉ website đang chạy trong biểu tượng IIS Express ở khay hệ thống.
+- **Thiếu mục Restore NuGet Packages.** Trong Visual Studio, mở **Tools → Options → NuGet Package Manager → General**, bật **Allow NuGet to download missing packages**, rồi nhấp chuột phải lại vào dòng **Solution**.
+- **Restore lỗi hoặc build báo thiếu DLL.** Xem **View → Output**, chọn **Package Manager** và kiểm tra lỗi tải gói. Kiểm tra kết nối mạng và nguồn **nuget.org** trong **Tools → Options → NuGet Package Manager → Package Sources**, sau đó chạy lại **Restore NuGet Packages**. Nếu restore thành công mà build vẫn báo lỗi, xem thông báo build đầu tiên trong **Output**.
 
 ### Build và chạy bằng dòng lệnh
 
-Mở **Developer PowerShell for Visual Studio** tại thư mục chứa `ChamSocThuCung.sln`.
+Mở **Developer PowerShell for Visual Studio** tại thư mục chứa `ChamSocThuCung.sln`. Cách này dùng MSBuild 16.5 trở lên.
 
-1. Nếu thiếu thư mục `packages` và máy đã có `nuget.exe`, khôi phục các gói dự án.
+1. Khôi phục NuGet và build. Tùy chọn `RestorePackagesConfig=true` giúp MSBuild đọc danh sách gói của dự án MVC 5.
    ```powershell
-   nuget.exe restore "ChamSocThuCung\packages.config" -PackagesDirectory "packages"
+   MSBuild.exe ".\ChamSocThuCung.sln" -restore -p:RestorePackagesConfig=true -p:Configuration=Debug
    ```
-2. Build Solution bằng MSBuild của Visual Studio.
-   ```powershell
-   MSBuild.exe ".\ChamSocThuCung.sln" /t:Build /p:Configuration=Debug
-   ```
-3. Nhập một cổng còn trống trên máy khi được hỏi. Mở địa chỉ mà IIS Express hiển thị sau khi khởi động.
+2. Sau khi đã cấu hình cơ sở dữ liệu theo mục 2, khởi chạy IIS Express. Nhập một cổng còn trống và mở địa chỉ IIS Express hiển thị.
    ```powershell
    $petCareIis = Join-Path $env:ProgramFiles 'IIS Express\iisexpress.exe'
    $petCareProject = (Resolve-Path '.\ChamSocThuCung').Path
