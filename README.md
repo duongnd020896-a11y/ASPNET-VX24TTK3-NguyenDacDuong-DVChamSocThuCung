@@ -1,13 +1,13 @@
 # Website Đặt Dịch Vụ Chăm Sóc Thú Cưng Tại Nhà (ASP.NET MVC 5)
 
-Dự án xây dựng website đặt dịch vụ chăm sóc thú cưng tại nhà theo tài liệu PRD (`prd_mvc5.md`) bằng **ASP.NET MVC 5 trên .NET Framework 4.8**, sử dụng **Entity Framework 6**, **SQL Server**, **Forms Authentication**, **BCrypt.Net-Next**, **Bootstrap 5** và **jQuery**.
+Dự án xây dựng website đặt dịch vụ chăm sóc thú cưng tại nhà bằng **ASP.NET MVC 5 trên .NET Framework 4.8**, sử dụng **Entity Framework 6**, **SQL Server**, **Forms Authentication**, **BCrypt.Net-Next**, **Bootstrap 5** và **jQuery**.
 
 ---
 
 ## 1. Kiến trúc & Cấu trúc thư mục
 
 ```text
-d:\SUPPORT_FULL\ASP.NET MVC_5 Thu_cung\
+Thư mục dự án\
 ├── ChamSocThuCung.sln                        # File Solution
 ├── README.md                                 # Tài liệu hướng dẫn cấu hình & chạy
 ├── Database\
@@ -34,48 +34,11 @@ d:\SUPPORT_FULL\ASP.NET MVC_5 Thu_cung\
 
 ## 2. Cấu hình Cơ sở dữ liệu (SQL Server)
 
-### Thiết lập lần đầu trên máy cài dự án
+### Thiết lập lần đầu trên máy nhận dự án
 
-Máy chạy IIS Express cần kết nối được đến một SQL Server instance. Nếu Visual Studio dừng ở `KhoiTaoDuLieuMau()` với `EntityException`, hãy kiểm tra tên instance, quyền kết nối và việc khởi tạo cơ sở dữ liệu.
-
-1. Mở PowerShell tại thư mục chứa `ChamSocThuCung.sln`. Kiểm tra các dịch vụ và instance đã cài:
-
-   ```powershell
-   Get-Service 'MSSQL*' -ErrorAction SilentlyContinue | Select-Object Name, Status
-   sqllocaldb info
-   ```
-
-   `MSSQLSERVER` là instance mặc định (`.`). `MSSQL$SQLEXPRESS` tương ứng với `.\SQLEXPRESS`. Nếu `sqllocaldb info` liệt kê `MSSQLLocalDB`, có thể dùng `(localdb)\MSSQLLocalDB` với cùng tài khoản Windows đang chạy Visual Studio. Nếu máy chưa có Database Engine, cần cài SQL Server Express hoặc LocalDB trước.
-
-2. Chạy **một** lệnh tương ứng với instance trên máy:
-
-   ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Database\Setup-Database.ps1" -SqlInstance "."
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Database\Setup-Database.ps1" -SqlInstance ".\SQLEXPRESS"
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Database\Setup-Database.ps1" -SqlInstance "(localdb)\MSSQLLocalDB"
-   ```
-
-   Script dùng tài khoản kết nối trong `Web.config` (mặc định là tài khoản Windows hiện tại), tạo cơ sở dữ liệu nếu thiếu và lưu cấu hình sau khi chạy SQL thành công. Dùng tài khoản có quyền tạo cơ sở dữ liệu khi thiết lập lần đầu.
-
-   Nếu script báo lỗi `Initial Catalog` hoặc ứng dụng yêu cầu mở sai tên cơ sở dữ liệu, chạy lệnh dưới đây để giữ SQL Server instance hiện tại và chuyển sang `ChamSocThuCungMvc`. Nếu chuỗi kết nối dùng `AttachDBFilename`, tùy chọn này chuyển sang cơ sở dữ liệu theo tên. Script lưu cấu hình sau khi chạy SQL thành công. Thuộc tính `name="ChamSocThuCungDb"` là tên cấu hình mà Entity Framework sử dụng.
-
-   ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Database\Setup-Database.ps1" -UseProjectDatabase
-   ```
-
-   Nếu máy đã có dữ liệu cần giữ trong `ChamSocThuCungMvc5Db`, sao lưu và khôi phục bản sao thành `ChamSocThuCungMvc` trước khi chạy thiết lập theo tên mới.
-
-3. Khi thấy `ChamSocThuCungMvc is ready`, dừng phiên debug đang mở rồi nhấn **F5**. Nếu vẫn lỗi, mở **View Details** trong hộp thoại lỗi của Visual Studio và xem `InnerException` sâu nhất. Lỗi kết nối server thường cần kiểm tra tên và trạng thái instance. Lỗi `Cannot open database` cần kiểm tra quyền và tên cơ sở dữ liệu. Lỗi `Invalid object name 'dbo.TK_NguoiDung'` cần kiểm tra script SQL đã chạy trên đúng instance.
-
-### Thiết lập thủ công bằng SSMS
-
-1. Kết nối bằng **SQL Server Management Studio (SSMS)** vào đúng instance mà ứng dụng sẽ dùng.
-2. Mở và chạy toàn bộ nội dung file script:
-   ```text
-   Database\Init_ChamSocThuCungMvc5Db.sql
-   ```
-3. Script khởi tạo CSDL **`ChamSocThuCungMvc`** gồm 7 bảng chuẩn tiền tố (`TK_NguoiDung`, `TK_ThuCung`, `DM_DichVu`, `DM_NhanVien`, `DM_KhungGio`, `LH_DonDatLich`, `LH_ChiTietDonDatLich`), Filtered Unique Index `UX_LH_DonDatLich_NhanVien_Ngay_KhungGio` chống đặt trùng nhân viên và dữ liệu mẫu (5 khung giờ, 6 dịch vụ, 3 nhân viên).
-4. Kiểm tra chuỗi kết nối trong `ChamSocThuCung\Web.config`:
+1. Mở **SQL Server Management Studio (SSMS)** và kết nối vào SQL Server mà website sẽ dùng. Với SQL Server trên cùng máy, dùng tên instance đã cài, chẳng hạn `.`, `.\SQLEXPRESS` hoặc `(localdb)\MSSQLLocalDB`. Tài khoản chạy bước khởi tạo cần có quyền tạo cơ sở dữ liệu.
+2. Mở và chạy toàn bộ tệp `Database\Init_ChamSocThuCungMvc5Db.sql`. Tệp tạo cơ sở dữ liệu **`ChamSocThuCungMvc`** với 7 bảng, chỉ mục chống trùng lịch nhân viên và dữ liệu mẫu về khung giờ, dịch vụ và nhân viên.
+3. Mở `ChamSocThuCung\Web.config` và sửa `Data Source` trong kết nối có tên `ChamSocThuCungDb` thành đúng tên instance đã dùng ở bước 1. Giữ `Initial Catalog=ChamSocThuCungMvc`. Ví dụ dưới đây dùng instance mặc định trên máy hiện tại.
    ```xml
    <connectionStrings>
      <add name="ChamSocThuCungDb"
@@ -83,7 +46,8 @@ Máy chạy IIS Express cần kết nối được đến một SQL Server insta
           providerName="System.Data.SqlClient" />
    </connectionStrings>
    ```
-   *(Nếu dùng SQL Server Express hoặc Named Instance khác `.`, hãy thay đổi `Data Source=...` cho phù hợp).*
+
+   Với `Integrated Security=True`, tài khoản Windows đang chạy Visual Studio cần có quyền truy cập cơ sở dữ liệu. Nếu thấy lỗi `Cannot open database`, kiểm tra tên cơ sở dữ liệu, tên instance và quyền đăng nhập. Nếu thấy `Invalid object name 'dbo.TK_NguoiDung'`, kiểm tra tệp SQL đã chạy trên đúng instance.
 
 ---
 
@@ -102,30 +66,38 @@ Tài khoản `khach@petcare.vn` có sẵn 2 hồ sơ thú cưng mẫu (**Lu** - 
 
 ## 4. Hướng dẫn Build và Chạy Project
 
-### Cách 1: Chạy bằng Visual Studio (2019 / 2022)
-1. Mở file `ChamSocThuCung.sln` bằng Visual Studio.
-2. Chuột phải vào Solution → **Restore NuGet Packages** (nếu cần).
-3. Nhấn **Ctrl + Shift + B** để Build Solution.
-4. Nhấn **F5** (hoặc **Ctrl + F5**) để khởi chạy trên IIS Express.
+### Chạy bằng Visual Studio (2019 hoặc 2022)
 
-### Cách 2: Build và Chạy bằng dòng lệnh (Command Line / PowerShell)
-1. Restore các gói NuGet (nếu chưa có thư mục `packages\`):
+Máy nhận dự án cần cài bộ công cụ phát triển ASP.NET và .NET Framework 4.8 trong Visual Studio.
+
+1. Mở file `ChamSocThuCung.sln` bằng Visual Studio.
+2. Nếu bản tải về thiếu thư mục `packages`, nhấp chuột phải vào Solution và chọn **Restore NuGet Packages**. Giữ tệp `ChamSocThuCung\packages.config` để NuGet khôi phục đúng phiên bản.
+3. Nhấn **Ctrl + Shift + B** để Build Solution.
+4. Chọn **IIS Express**, sau đó nhấn **F5** hoặc **Ctrl + F5**. Dùng địa chỉ trên thanh trình duyệt mà Visual Studio mở cho phiên chạy. Nếu trình duyệt chưa mở, xem địa chỉ website đang chạy trong biểu tượng IIS Express ở khay hệ thống.
+
+### Build và chạy bằng dòng lệnh
+
+Mở **Developer PowerShell for Visual Studio** tại thư mục chứa `ChamSocThuCung.sln`.
+
+1. Nếu thiếu thư mục `packages` và máy đã có `nuget.exe`, khôi phục các gói dự án.
    ```powershell
    nuget.exe restore "ChamSocThuCung\packages.config" -PackagesDirectory "packages"
    ```
-2. Build Solution bằng MSBuild:
+2. Build Solution bằng MSBuild của Visual Studio.
    ```powershell
-   dotnet msbuild "ChamSocThuCung.sln" /t:Rebuild /p:Configuration=Debug
+   MSBuild.exe ".\ChamSocThuCung.sln" /t:Build /p:Configuration=Debug
    ```
-3. Khởi chạy website bằng IIS Express (ví dụ trên cổng `5088`):
+3. Nhập một cổng còn trống trên máy khi được hỏi. Mở địa chỉ mà IIS Express hiển thị sau khi khởi động.
    ```powershell
-   & "C:\Program Files\IIS Express\iisexpress.exe" /path:"d:\SUPPORT_FULL\ASP.NET MVC_5 Thu_cung\ChamSocThuCung" /port:5088
+   $petCareIis = Join-Path $env:ProgramFiles 'IIS Express\iisexpress.exe'
+   $petCareProject = (Resolve-Path '.\ChamSocThuCung').Path
+   $petCarePort = Read-Host 'Nhap cong con trong cho IIS Express'
+   & $petCareIis "/path:$petCareProject" "/port:$petCarePort"
    ```
-4. Mở trình duyệt truy cập: `http://localhost:5088/`
 
 ---
 
-## 5. Các chức năng chính theo PRD
+## 5. Các chức năng chính
 
 - **Chức năng chung (`TaiKhoanController`)**: Đăng ký, Đăng nhập (Forms Authentication + cookie HttpOnly + BCrypt), Đăng xuất, Quên mật khẩu qua câu hỏi bảo mật (không cần SMTP, khóa tạm 15 phút nếu sai 5 lần), Đổi mật khẩu, Cập nhật hồ sơ cá nhân.
 - **Khách hàng (`Home`, `DichVu`, `ThuCung`, `DatLich`, `DonCuaToi`)**:
@@ -134,8 +106,8 @@ Tài khoản `khach@petcare.vn` có sẵn 2 hồ sơ thú cưng mẫu (**Lu** - 
   - Đặt lịch chăm sóc tại nhà: lọc dịch vụ phù hợp loại thú cưng, AJAX tải khung giờ còn trống theo ngày, kiểm tra tổng thời lượng ≤ 120 phút, giới hạn ≤ 3 đơn đang chờ, tự động phân công nhân viên rảnh ít việc nhất trong ngày với Transaction + Retry chống đặt trùng đồng thời.
   - Xem đơn của tôi, lọc theo trạng thái, xem nhân viên phụ trách, hủy đơn khi trạng thái *Đã đặt* và còn ≥ 3 giờ trước giờ hẹn.
 - **Quản trị (`Areas/Admin`)**:
-  - **Quản lý đơn (`/Admin/Don`)**: Lọc theo ngày/trạng thái/từ khóa; Bắt đầu (`0 → 1`), Hoàn thành thu tiền mặt (`1 → 2`), Hủy kèm lý do bắt buộc (`0/1 → 3`).
-  - **Quản lý dịch vụ (`/Admin/DichVu`)**: Thêm, sửa, ẩn/hiện dịch vụ, upload hình ảnh.
-  - **Quản lý nhân viên (`/Admin/NhanVien`)**: Thêm, sửa, ngưng/kích hoạt lại nhân viên.
-  - **Quản lý người dùng (`/Admin/NguoiDung`)**: Xem danh sách khách hàng, khóa/mở khóa (chặn tự khóa chính mình), đặt lại mật khẩu tạm hộ khách.
-  - **Thống kê doanh thu (`/Admin/ThongKe`)**: Chọn năm, hiển thị bảng số đơn hoàn thành và doanh thu 12 tháng kèm dòng tổng cả năm.
+  - **Quản lý đơn** cho phép lọc theo ngày, trạng thái hoặc từ khóa, bắt đầu đơn (`0 → 1`), đánh dấu hoàn thành sau khi thu tiền mặt (`1 → 2`) và hủy đơn có lý do (`0/1 → 3`).
+  - **Quản lý dịch vụ** cho phép thêm, sửa, ẩn, hiển thị và tải lên hình ảnh dịch vụ.
+  - **Quản lý nhân viên** cho phép thêm, sửa, ngưng hoạt động và kích hoạt lại nhân viên.
+  - **Quản lý người dùng** cho phép xem danh sách khách hàng, khóa hoặc mở khóa tài khoản và đặt lại mật khẩu khách hàng. Hệ thống chặn quản trị viên tự khóa tài khoản.
+  - **Thống kê doanh thu** hiển thị số đơn hoàn thành và doanh thu từng tháng kèm tổng cả năm đã chọn.
