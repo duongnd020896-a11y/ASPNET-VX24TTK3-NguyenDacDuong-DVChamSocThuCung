@@ -1,0 +1,103 @@
+@model ChamSocThuCung.Helpers.DanhSachPhanTrang<ChamSocThuCung.Models.DichVu>
+@{
+    ViewBag.Title = "Dịch vụ chăm sóc thú cưng";
+    var tuKhoa = ViewBag.TuKhoa as string;
+    var loaiDichVu = ViewBag.LoaiDichVu as string;
+    var loaiThuCung = ViewBag.LoaiThuCung as string;
+    var dsLoaiDv = new[] { "Tắm", "Cắt tỉa", "Y tế", "Trông giữ" };
+    var dsLoaiPet = new[] { "Tất cả", "Chó", "Mèo" };
+}
+@Html.Partial("_Banner", new ViewDataDictionary { { "BannerTitle", "Dịch Vụ Chăm Sóc" } })
+
+<section class="section-pad">
+    <div class="container">
+        @Html.Partial("_ThongBao")
+
+        <div class="patte-form-card mb-4 p-4">
+            @using (Html.BeginForm("Index", "DichVu", FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+            {
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label-bold">Tìm kiếm dịch vụ</label>
+                    <input type="text" name="tuKhoa" value="@tuKhoa" class="patte-input" placeholder="Nhập tên hoặc mô tả dịch vụ..." />
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label-bold">Nhóm dịch vụ</label>
+                    <select name="loaiDichVu" class="patte-select">
+                        <option value="">-- Tất cả nhóm --</option>
+                        @foreach (var item in dsLoaiDv)
+                        {
+                            <option value="@item" @(loaiDichVu == item ? "selected" : "")>@item</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label-bold">Loại thú cưng áp dụng</label>
+                    <select name="loaiThuCung" class="patte-select">
+                        <option value="">-- Tất cả --</option>
+                        @foreach (var item in dsLoaiPet)
+                        {
+                            <option value="@item" @(loaiThuCung == item ? "selected" : "")>@item</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 d-flex gap-2">
+                    <button type="submit" class="btn-patte w-100">Lọc</button>
+                    <a href="@Url.Action("Index", "DichVu")" class="btn-patte-outline" title="Đặt lại bộ lọc"><i class="fa-solid fa-rotate-left"></i></a>
+                </div>
+            }
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="patte-form-card text-center py-5">
+                <i class="fa-solid fa-paw text-muted mb-3" style="font-size: 42px;"></i>
+                <h4>Không tìm thấy dịch vụ phù hợp</h4>
+                <p class="text-muted mb-3">Vui lòng thử lại với từ khóa hoặc bộ lọc khác.</p>
+                <a href="@Url.Action("Index", "DichVu")" class="btn-patte-outline">Xem toàn bộ dịch vụ</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var dv in Model.Items)
+                {
+                    var imgSrc = string.IsNullOrEmpty(dv.HinhAnh) ? Url.Content("~/Content/patte/img/pricing-1.jpg") : Url.Content(dv.HinhAnh);
+                    <div class="col-lg-4 col-md-6">
+                        <div class="service-card">
+                            <div class="service-card-img">
+                                <img src="@imgSrc" alt="@dv.TenDichVu" />
+                                <span class="service-badge-cat">@dv.LoaiDichVu</span>
+                                <span class="service-badge-pet">Dành cho: @dv.LoaiThuCungApDung</span>
+                            </div>
+                            <div class="service-card-body">
+                                <a href="@Url.Action("ChiTiet", "DichVu", new { id = dv.MaDichVu })" class="service-card-title">@dv.TenDichVu</a>
+                                <p class="small text-muted mb-3">@(string.IsNullOrEmpty(dv.MoTa) ? "Dịch vụ chăm sóc thú cưng tại nhà chuyên nghiệp." : (dv.MoTa.Length > 120 ? dv.MoTa.Substring(0, 120) + "..." : dv.MoTa))</p>
+                                <div class="service-card-meta">
+                                    <div>
+                                        <div class="service-price">@ChuoiHelper.DinhDangTien(dv.Gia)</div>
+                                        <div class="service-duration"><i class="fa-regular fa-clock me-1"></i>@dv.ThoiLuongPhut phút</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="@Url.Action("ChiTiet", "DichVu", new { id = dv.MaDichVu })" class="btn-patte-outline py-2 px-3">Chi tiết</a>
+                                        @if (!User.IsInRole("QuanTri"))
+                                        {
+                                            <a href="@Url.Action("Tao", "DatLich", new { maDichVu = dv.MaDichVu })" class="btn-patte py-2 px-3">Đặt</a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @Html.Partial("_PhanTrang", new System.Web.Routing.RouteValueDictionary
+            {
+                { "Trang", Model.TrangHienTai },
+                { "TongTrang", Model.TongTrang },
+                { "TongBanGhi", Model.TongBanGhi },
+                { "UrlTemplate", Url.Action("Index", "DichVu", new { tuKhoa = tuKhoa, loaiDichVu = loaiDichVu, loaiThuCung = loaiThuCung, trang = "__PAGE__" }) }
+            })
+        }
+    </div>
+</section>

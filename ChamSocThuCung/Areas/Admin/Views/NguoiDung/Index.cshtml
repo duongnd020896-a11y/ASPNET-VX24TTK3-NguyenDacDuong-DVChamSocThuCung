@@ -1,0 +1,152 @@
+@model ChamSocThuCung.Helpers.DanhSachPhanTrang<ChamSocThuCung.Models.NguoiDung>
+@{
+    ViewBag.Title = "Quản lý người dùng";
+    var tuKhoa = ViewBag.TuKhoa as string;
+    bool? hoatDong = ViewBag.HoatDong as bool?;
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Index", "NguoiDung", new { area = "Admin" }, FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Tìm kiếm khách hàng</label>
+                <input type="text" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Họ tên, email hoặc số điện thoại..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Trạng thái tài khoản</label>
+                <select name="hoatDong" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="true" @(hoatDong == true ? "selected" : "")>Đang hoạt động</option>
+                    <option value="false" @(hoatDong == false ? "selected" : "")>Đã khóa</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-admin-primary flex-grow-1">Lọc</button>
+                <a href="@Url.Action("Index", "NguoiDung", new { area = "Admin" })" class="btn btn-outline-secondary" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i></a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Danh sách khách hàng (@Model.TongBanGhi)</h5>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="text-center py-5 text-muted">Không có tài khoản khách hàng nào phù hợp.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã KH</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Ngày tạo</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var nd in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-bold">#@nd.MaNguoiDung</td>
+                                <td>
+                                    <div class="fw-semibold">@nd.HoTen</div>
+                                    @if (!string.IsNullOrWhiteSpace(nd.DiaChi))
+                                    {
+                                        <div class="small text-muted">@nd.DiaChi</div>
+                                    }
+                                </td>
+                                <td>@nd.Email</td>
+                                <td>@nd.SoDienThoai</td>
+                                <td>@nd.NgayTao.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (nd.HoatDong)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Đã khóa</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @using (Html.BeginForm("Khoa", "NguoiDung", new { area = "Admin", id = nd.MaNguoiDung }, FormMethod.Post, new { @class = "d-inline me-1" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(nd.HoatDong ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(nd.HoatDong ? "Khóa" : "Mở khóa")
+                                        </button>
+                                    }
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary btn-datlai-mk"
+                                            data-id="@nd.MaNguoiDung"
+                                            data-ten="@nd.HoTen (@nd.Email)"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDatLaiMatKhau">
+                                        Đặt lại MK
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 pb-3">
+                @Html.Partial("_PhanTrangAdmin", new System.Web.Routing.RouteValueDictionary
+                {
+                    { "Trang", Model.TrangHienTai },
+                    { "TongTrang", Model.TongTrang },
+                    { "TongBanGhi", Model.TongBanGhi },
+                    { "UrlTemplate", Url.Action("Index", "NguoiDung", new { area = "Admin", tuKhoa = tuKhoa, hoatDong = hoatDong, trang = "__PAGE__" }) }
+                })
+            </div>
+        }
+    </div>
+</div>
+
+<div class="modal fade" id="modalDatLaiMatKhau" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("DatLaiMatKhau", "NguoiDung", new { area = "Admin" }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaNguoiDung" id="dlmkMaNguoiDung" value="" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Đặt lại mật khẩu hộ khách hàng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-3">Tài khoản: <strong id="dlmkTenKhach"></strong></p>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Mật khẩu tạm mới <span class="text-danger">*</span></label>
+                        <input type="text" name="MatKhauTam" class="form-control" required minlength="8" placeholder="Tối thiểu 8 ký tự, gồm chữ và số" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-admin-primary">Cập nhật mật khẩu</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.btn-datlai-mk').on('click', function () {
+                $('#dlmkMaNguoiDung').val($(this).data('id'));
+                $('#dlmkTenKhach').text($(this).data('ten'));
+            });
+        });
+    </script>
+}

@@ -1,0 +1,31 @@
+@model ChamSocThuCung.Models.ViewModels.NhanVienVM
+@Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+<div class="row g-3">
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.HoTen, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.HoTen, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.HoTen)
+    </div>
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.SoDienThoai, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.SoDienThoai, new { @class = "form-control", placeholder = "09xxxxxxxx" })
+        @Html.ValidationMessageFor(m => m.SoDienThoai)
+    </div>
+    <div class="col-md-8">
+        @Html.LabelFor(m => m.ChuyenMon, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.ChuyenMon, new { @class = "form-control", placeholder = "Grooming, Thú y cơ bản, Trông giữ..." })
+        @Html.ValidationMessageFor(m => m.ChuyenMon)
+    </div>
+    <div class="col-md-4">
+        @Html.LabelFor(m => m.NamKinhNghiem, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.NamKinhNghiem, new { @class = "form-control", type = "number", min = "0", max = "60" })
+        @Html.ValidationMessageFor(m => m.NamKinhNghiem)
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.HoatDong, new { @class = "form-check-input" })
+            @Html.LabelFor(m => m.HoatDong, new { @class = "form-check-label fw-semibold" })
+        </div>
+    </div>
+</div>

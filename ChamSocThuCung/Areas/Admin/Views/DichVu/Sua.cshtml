@@ -1,0 +1,22 @@
+@model ChamSocThuCung.Models.ViewModels.DichVuVM
+@{
+    ViewBag.Title = "Cập nhật dịch vụ";
+}
+
+<div class="admin-card mx-auto" style="max-width: 860px;">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Cập nhật dịch vụ: @Model.TenDichVu</h5>
+    </div>
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Sua", "DichVu", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.MaDichVu)
+            @Html.Partial("_FormDichVu", Model)
+            <div class="mt-4 d-flex justify-content-between">
+                <a href="@Url.Action("Index", "DichVu", new { area = "Admin" })" class="btn btn-outline-secondary">Quay lại</a>
+                <button type="submit" class="btn btn-admin-primary">Lưu thay đổi</button>
+            </div>
+        }
+    </div>
+</div>

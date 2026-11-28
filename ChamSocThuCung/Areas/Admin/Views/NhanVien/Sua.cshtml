@@ -1,0 +1,22 @@
+@model ChamSocThuCung.Models.ViewModels.NhanVienVM
+@{
+    ViewBag.Title = "Cập nhật nhân viên";
+}
+
+<div class="admin-card mx-auto" style="max-width: 720px;">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Cập nhật nhân viên: @Model.HoTen</h5>
+    </div>
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Sua", "NhanVien", new { area = "Admin" }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.MaNhanVien)
+            @Html.Partial("_FormNhanVien", Model)
+            <div class="mt-4 d-flex justify-content-between">
+                <a href="@Url.Action("Index", "NhanVien", new { area = "Admin" })" class="btn btn-outline-secondary">Quay lại</a>
+                <button type="submit" class="btn btn-admin-primary">Lưu thay đổi</button>
+            </div>
+        }
+    </div>
+</div>

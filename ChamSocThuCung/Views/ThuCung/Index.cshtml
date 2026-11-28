@@ -1,0 +1,106 @@
+@model IList<ChamSocThuCung.Models.ThuCung>
+@{
+    ViewBag.Title = "Thú cưng của tôi";
+}
+@Html.Partial("_Banner", new ViewDataDictionary { { "BannerTitle", "Thú Cưng Của Tôi" } })
+
+<section class="section-pad">
+    <div class="container">
+        @Html.Partial("_ThongBao")
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h3 class="fw-bold mb-1">Danh Sách Hồ Sơ Thú Cưng</h3>
+                <p class="text-muted small mb-0">Thông tin thú cưng giúp hệ thống lọc đúng dịch vụ phù hợp và giúp nhân viên chăm sóc an toàn hơn.</p>
+            </div>
+            <a href="@Url.Action("Them", "ThuCung")" class="btn-patte">
+                <i class="fa-solid fa-plus"></i> Thêm thú cưng
+            </a>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="patte-form-card text-center py-5">
+                <i class="fa-solid fa-dog text-muted mb-3" style="font-size: 46px;"></i>
+                <h4>Bạn chưa thêm hồ sơ thú cưng nào</h4>
+                <p class="text-muted mb-4">Hãy thêm thông tin bé cưng để có thể đặt lịch chăm sóc tại nhà.</p>
+                <a href="@Url.Action("Them", "ThuCung")" class="btn-patte">Thêm thú cưng đầu tiên</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var tc in Model)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="pet-card d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color:#fff8e5; color:#940c69; border:1px solid #f4dfaa;">
+                                        @tc.Loai @(string.IsNullOrEmpty(tc.GioiTinh) ? "" : ("- " + tc.GioiTinh))
+                                    </span>
+                                    <h4 class="fw-bold mb-0">@tc.TenThuCung</h4>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="@Url.Action("Sua", "ThuCung", new { id = tc.MaThuCung })" class="btn btn-sm btn-outline-primary rounded-pill px-3" title="Sửa">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-xoa-pet"
+                                            data-id="@tc.MaThuCung" data-ten="@tc.TenThuCung"
+                                            data-bs-toggle="modal" data-bs-target="#modalXoaThuCung" title="Xóa">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled small mb-3 flex-grow-1">
+                                <li class="mb-1"><strong>Giống:</strong> @(string.IsNullOrEmpty(tc.Giong) ? "Chưa cập nhật" : tc.Giong)</li>
+                                <li class="mb-1"><strong>Tuổi:</strong> @tc.HienThiTuoi @(tc.NgaySinh.HasValue ? ("(" + tc.NgaySinh.Value.ToString("dd/MM/yyyy") + ")") : "")</li>
+                                <li class="mb-1"><strong>Màu lông:</strong> @(string.IsNullOrEmpty(tc.MauLong) ? "Chưa cập nhật" : tc.MauLong)</li>
+                                <li class="mb-1"><strong>Cân nặng:</strong> @(tc.CanNang.HasValue ? (tc.CanNang.Value.ToString("0.##") + " kg") : "Chưa cập nhật")</li>
+                                @if (!string.IsNullOrWhiteSpace(tc.GhiChu))
+                                {
+                                    <li class="mt-2 p-2 rounded-3 bg-light"><strong>Lưu ý:</strong> @tc.GhiChu</li>
+                                }
+                            </ul>
+                            <a href="@Url.Action("Tao", "DatLich")" class="btn-patte-outline w-100 text-center py-2">Đặt lịch cho bé</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<div class="modal fade" id="modalXoaThuCung" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            @using (Html.BeginForm("Xoa", "ThuCung", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="xoaThuCungId" value="" />
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Xác nhận xóa thú cưng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Bạn có chắc chắn muốn xóa hồ sơ thú cưng <strong id="xoaThuCungTen"></strong> khỏi danh sách?</p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Xác nhận xóa</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.btn-xoa-pet').on('click', function () {
+                $('#xoaThuCungId').val($(this).data('id'));
+                $('#xoaThuCungTen').text($(this).data('ten'));
+            });
+        });
+    </script>
+}

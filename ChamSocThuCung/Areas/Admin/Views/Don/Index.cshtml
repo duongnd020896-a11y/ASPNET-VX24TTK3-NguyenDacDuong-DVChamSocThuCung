@@ -1,0 +1,102 @@
+@model ChamSocThuCung.Helpers.DanhSachPhanTrang<ChamSocThuCung.Models.DonDatLich>
+@{
+    ViewBag.Title = "Quản lý đơn đặt lịch";
+    var ngay = ViewBag.Ngay as string;
+    byte? trangThai = ViewBag.TrangThai as byte?;
+    var tuKhoa = ViewBag.TuKhoa as string;
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Index", "Don", new { area = "Admin" }, FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Ngày hẹn</label>
+                <input type="date" name="ngay" value="@ngay" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Trạng thái</label>
+                <select name="trangThai" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="0" @(trangThai == 0 ? "selected" : "")>Đã đặt</option>
+                    <option value="1" @(trangThai == 1 ? "selected" : "")>Đang thực hiện</option>
+                    <option value="2" @(trangThai == 2 ? "selected" : "")>Hoàn thành</option>
+                    <option value="3" @(trangThai == 3 ? "selected" : "")>Đã hủy</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Từ khóa</label>
+                <input type="text" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Mã đơn, tên khách, SĐT, tên thú cưng..." />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-admin-primary w-100">Lọc</button>
+                <a href="@Url.Action("Index", "Don", new { area = "Admin" })" class="btn btn-outline-secondary" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i></a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Danh sách đơn đặt lịch (@Model.TongBanGhi)</h5>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="text-center py-5 text-muted">Không có đơn đặt lịch nào phù hợp điều kiện lọc.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày &amp; Khung giờ</th>
+                            <th>Khách hàng</th>
+                            <th>Thú cưng</th>
+                            <th>Nhân viên phụ trách</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-bold">#@d.MaDon</td>
+                                <td>
+                                    <div class="fw-semibold">@d.NgayHen.ToString("dd/MM/yyyy")</div>
+                                    <div class="small text-muted">@d.KhungGio.TenKhungGio</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@d.NguoiDung.HoTen</div>
+                                    <div class="small text-muted">@d.SoDienThoaiLienHe</div>
+                                </td>
+                                <td>@d.ThuCung.TenThuCung <span class="small text-muted">(@d.ThuCung.Loai)</span></td>
+                                <td>@d.NhanVien.HoTen</td>
+                                <td class="text-end fw-bold text-danger">@ChuoiHelper.DinhDangTien(d.TongTien)</td>
+                                <td><span class="@TrangThaiDonHelper.BadgeClass(d.TrangThai)">@TrangThaiDonHelper.Ten(d.TrangThai)</span></td>
+                                <td class="text-end">
+                                    <a href="@Url.Action("ChiTiet", "Don", new { area = "Admin", id = d.MaDon })" class="btn btn-sm btn-outline-primary">
+                                        Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 pb-3">
+                @Html.Partial("_PhanTrangAdmin", new System.Web.Routing.RouteValueDictionary
+                {
+                    { "Trang", Model.TrangHienTai },
+                    { "TongTrang", Model.TongTrang },
+                    { "TongBanGhi", Model.TongBanGhi },
+                    { "UrlTemplate", Url.Action("Index", "Don", new { area = "Admin", ngay = ngay, trangThai = trangThai, tuKhoa = tuKhoa, trang = "__PAGE__" }) }
+                })
+            </div>
+        }
+    </div>
+</div>

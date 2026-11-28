@@ -1,0 +1,317 @@
+@model ChamSocThuCung.Models.ViewModels.DatLichVM
+@{
+    ViewBag.Title = "Đặt lịch chăm sóc tại nhà";
+    var minDate = DateTime.Today.ToString("yyyy-MM-dd");
+    var maxDate = DateTime.Today.AddDays(14).ToString("yyyy-MM-dd");
+    var ngayHenVal = Model.NgayHen == default(DateTime) ? minDate : Model.NgayHen.ToString("yyyy-MM-dd");
+}
+@Html.Partial("_Banner", new ViewDataDictionary { { "BannerTitle", "Đặt Lịch Tại Nhà" } })
+
+<section class="section-pad">
+    <div class="container">
+        @Html.Partial("_ThongBao")
+
+        @if (Model.DanhSachThuCung.Count == 0)
+        {
+            <div class="patte-form-card text-center py-5 mx-auto" style="max-width: 680px;">
+                <i class="fa-solid fa-paw text-warning mb-3" style="font-size: 48px;"></i>
+                <h3>Bạn chưa có hồ sơ thú cưng</h3>
+                <p class="text-muted mb-4">Vui lòng thêm thông tin thú cưng trước khi đặt lịch để hệ thống gợi ý dịch vụ phù hợp và nhân viên nắm rõ tình trạng của bé.</p>
+                <a href="@Url.Action("Them", "ThuCung")" class="btn-patte">Thêm thú cưng ngay</a>
+            </div>
+        }
+        else
+        {
+            using (Html.BeginForm("Tao", "DatLich", FormMethod.Post, new { id = "formDatLich" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-7">
+                        <div class="patte-form-card mb-4">
+                            <h4 class="fw-bold mb-3">1. Chọn thú cưng &amp; dịch vụ</h4>
+
+                            <div class="mb-4">
+                                @Html.LabelFor(m => m.MaThuCung, new { @class = "form-label-bold" })
+                                <select name="MaThuCung" id="MaThuCung" class="patte-select">
+                                    @foreach (var tc in Model.DanhSachThuCung)
+                                    {
+                                        var selectedAttr = Model.MaThuCung == tc.MaThuCung ? "selected" : "";
+                                        <option value="@tc.MaThuCung" data-loai="@tc.Loai" @selectedAttr>
+                                            @tc.TenThuCung (@tc.Loai @(string.IsNullOrEmpty(tc.Giong) ? "" : ("- " + tc.Giong)))
+                                        </option>
+                                    }
+                                </select>
+                                @Html.ValidationMessageFor(m => m.MaThuCung)
+                            </div>
+
+                            <div class="mb-2 d-flex justify-content-between align-items-center">
+                                <label class="form-label-bold mb-0">Chọn dịch vụ phù hợp (tổng thời lượng tối đa 120 phút)</label>
+                            </div>
+                            <p class="small text-muted mb-3" id="petCompatibilityHint"></p>
+
+                            <div id="serviceList">
+                                @foreach (var dv in Model.DanhSachDichVu)
+                                {
+                                    bool isChecked = Model.MaDichVus != null && Model.MaDichVus.Contains(dv.MaDichVu);
+                                    <label class="booking-service-item d-block @(isChecked ? "selected" : "")"
+                                           data-apdung="@dv.LoaiThuCungApDung"
+                                           data-gia="@((long)dv.Gia)"
+                                           data-phut="@dv.ThoiLuongPhut"
+                                           data-ten="@dv.TenDichVu"
+                                           data-luuy="@dv.LuuYTruocKhiDat">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <input type="checkbox"
+                                                   name="MaDichVus"
+                                                   value="@dv.MaDichVu"
+                                                   class="form-check-input mt-1 cb-dichvu"
+                                                   @(isChecked ? "checked=\"checked\"" : "") />
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                    <span class="fw-bold">@dv.TenDichVu</span>
+                                                    <span class="fw-bold" style="color:#fa441d;">@ChuoiHelper.DinhDangTien(dv.Gia)</span>
+                                                </div>
+                                                <div class="small text-muted mt-1">
+                                                    <span class="badge bg-light text-dark border me-1">@dv.LoaiDichVu</span>
+                                                    <span class="badge bg-light text-dark border me-2">Dành cho: @dv.LoaiThuCungApDung</span>
+                                                    <span><i class="fa-regular fa-clock me-1"></i>@dv.ThoiLuongPhut phút</span>
+                                                </div>
+                                                @if (!string.IsNullOrWhiteSpace(dv.LuuYTruocKhiDat))
+                                                {
+                                                    <div class="small text-warning-emphasis mt-1"><i class="fa-solid fa-circle-info me-1"></i>@dv.LuuYTruocKhiDat</div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </label>
+                                }
+                            </div>
+                            @Html.ValidationMessageFor(m => m.MaDichVus)
+                        </div>
+
+                        <div class="patte-form-card">
+                            <h4 class="fw-bold mb-3">2. Thời gian &amp; thông tin tại nhà</h4>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-5">
+                                    @Html.LabelFor(m => m.NgayHen, new { @class = "form-label-bold" })
+                                    <input type="date" name="NgayHen" id="NgayHen" value="@ngayHenVal" min="@minDate" max="@maxDate" class="patte-input" />
+                                    <div class="small text-muted mt-1">Đặt từ hôm nay đến 14 ngày tới</div>
+                                    @Html.ValidationMessageFor(m => m.NgayHen)
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label-bold">Khung giờ còn trống (cách hiện tại &ge; 3 giờ)</label>
+                                    <input type="hidden" name="MaKhungGio" id="MaKhungGio" value="@(Model.MaKhungGio.HasValue ? Model.MaKhungGio.Value.ToString() : "")" />
+                                    <div id="slotContainer" class="slot-grid">
+                                        <div class="text-muted small py-2">Đang tải khung giờ trống...</div>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.MaKhungGio)
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    @Html.LabelFor(m => m.DiaChi, new { @class = "form-label-bold" })
+                                    @Html.TextBoxFor(m => m.DiaChi, new { @class = "patte-input", placeholder = "Số nhà, tên đường, phường/xã, quận/huyện..." })
+                                    @Html.ValidationMessageFor(m => m.DiaChi)
+                                </div>
+                                <div class="col-md-5">
+                                    @Html.LabelFor(m => m.SoDienThoaiLienHe, new { @class = "form-label-bold" })
+                                    @Html.TextBoxFor(m => m.SoDienThoaiLienHe, new { @class = "patte-input", placeholder = "09xxxxxxxx" })
+                                    @Html.ValidationMessageFor(m => m.SoDienThoaiLienHe)
+                                </div>
+                                <div class="col-12">
+                                    @Html.LabelFor(m => m.GhiChu, new { @class = "form-label-bold" })
+                                    @Html.TextAreaFor(m => m.GhiChu, new { @class = "patte-textarea", rows = 2, placeholder = "Ví dụ: Gửi xe cổng sau, gọi trước khi đến 15 phút..." })
+                                    @Html.ValidationMessageFor(m => m.GhiChu)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="booking-summary-card">
+                            <h4 class="fw-bold mb-3">Tóm Tắt Đơn Đặt Lịch</h4>
+                            <div class="mb-3 pb-3 border-bottom border-warning-subtle">
+                                <div class="small text-muted">Thú cưng</div>
+                                <div class="fw-bold" id="sumPet">-</div>
+                            </div>
+                            <div class="mb-3 pb-3 border-bottom border-warning-subtle">
+                                <div class="small text-muted mb-1">Dịch vụ đã chọn</div>
+                                <ul id="sumServices" class="list-unstyled small mb-0">
+                                    <li class="text-muted">Chưa chọn dịch vụ nào</li>
+                                </ul>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-semibold">Tổng thời lượng:</span>
+                                <span class="fw-bold" id="sumDurationBadge"><span id="sumDuration">0</span> / 120 phút</span>
+                            </div>
+                            <div id="durationWarning" class="alert alert-danger small py-2 px-3 rounded-3 d-none">
+                                Tổng thời lượng vượt quá 120 phút cho 1 khung giờ. Vui lòng bỏ bớt dịch vụ hoặc tách thành đơn khác.
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-warning-subtle">
+                                <span class="small fw-semibold">Khung giờ hẹn:</span>
+                                <span class="fw-bold" id="sumSlot">Chưa chọn</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-bold">Tổng tiền (tiền mặt):</span>
+                                <span class="fs-3 fw-bold" style="color:#fa441d;" id="sumTotal">0 đ</span>
+                            </div>
+
+                            <div id="sumNotesBox" class="alert alert-light border rounded-3 small d-none mb-3">
+                                <strong class="d-block mb-1"><i class="fa-solid fa-bell me-1 text-warning"></i>Lưu ý trước khi nhân viên đến:</strong>
+                                <ul id="sumNotesList" class="mb-0 ps-3"></ul>
+                            </div>
+
+                            <button type="submit" id="btnSubmitBooking" class="btn-patte w-100 py-3">
+                                <i class="fa-regular fa-calendar-check"></i> Xác nhận đặt lịch
+                            </button>
+                            <p class="small text-muted text-center mt-2 mb-0">Hệ thống sẽ tự động phân công nhân viên rảnh ít việc nhất trong ngày. Thanh toán tiền mặt sau khi hoàn thành.</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var selectedSlotId = $('#MaKhungGio').val();
+
+            function formatVnd(num) {
+                return Number(num || 0).toLocaleString('vi-VN') + ' đ';
+            }
+
+            function filterServicesByPet() {
+                var opt = $('#MaThuCung option:selected');
+                var loai = opt.data('loai') || '';
+                $('#sumPet').text(opt.text());
+                $('#petCompatibilityHint').text('Đang hiển thị các dịch vụ phù hợp với loại thú cưng: ' + loai + '.');
+
+                $('.booking-service-item').each(function () {
+                    var $item = $(this);
+                    var apDung = $item.data('apdung');
+                    var compatible = (apDung === 'Tất cả') || (apDung === loai);
+                    var $cb = $item.find('.cb-dichvu');
+                    if (compatible) {
+                        $item.removeClass('incompatible');
+                    } else {
+                        $item.addClass('incompatible').removeClass('selected');
+                        $cb.prop('checked', false);
+                    }
+                });
+
+                updateSummary();
+            }
+
+            function updateSummary() {
+                var total = 0;
+                var minutes = 0;
+                var servicesHtml = '';
+                var notesHtml = '';
+                var count = 0;
+
+                $('.booking-service-item').each(function () {
+                    var $item = $(this);
+                    var $cb = $item.find('.cb-dichvu');
+                    if ($cb.is(':checked') && !$item.hasClass('incompatible')) {
+                        $item.addClass('selected');
+                        count++;
+                        var gia = parseInt($item.data('gia'), 10) || 0;
+                        var phut = parseInt($item.data('phut'), 10) || 0;
+                        var ten = $item.data('ten');
+                        var luuY = $item.data('luuy');
+                        total += gia;
+                        minutes += phut;
+                        servicesHtml += '<li class="d-flex justify-content-between mb-1"><span>' + ten + ' (' + phut + 'p)</span><strong>' + formatVnd(gia) + '</strong></li>';
+                        if (luuY) {
+                            notesHtml += '<li>' + $('<div>').text(luuY).html() + '</li>';
+                        }
+                    } else {
+                        $item.removeClass('selected');
+                    }
+                });
+
+                if (count === 0) {
+                    $('#sumServices').html('<li class="text-muted">Chưa chọn dịch vụ nào</li>');
+                } else {
+                    $('#sumServices').html(servicesHtml);
+                }
+
+                $('#sumDuration').text(minutes);
+                $('#sumTotal').text(formatVnd(total));
+
+                if (minutes > 120) {
+                    $('#sumDurationBadge').addClass('text-danger');
+                    $('#durationWarning').removeClass('d-none');
+                    $('#btnSubmitBooking').prop('disabled', true);
+                } else {
+                    $('#sumDurationBadge').removeClass('text-danger');
+                    $('#durationWarning').addClass('d-none');
+                    $('#btnSubmitBooking').prop('disabled', false);
+                }
+
+                if (notesHtml) {
+                    $('#sumNotesList').html(notesHtml);
+                    $('#sumNotesBox').removeClass('d-none');
+                } else {
+                    $('#sumNotesBox').addClass('d-none');
+                }
+            }
+
+            function loadTimeSlots() {
+                var ngay = $('#NgayHen').val();
+                if (!ngay) return;
+
+                $('#slotContainer').html('<div class="text-muted small py-2">Đang tải khung giờ trống...</div>');
+                $.getJSON('@Url.Action("LayKhungGio", "DatLich")', { ngay: ngay }, function (data) {
+                    var html = '';
+                    var stillValid = false;
+
+                    $.each(data, function (_, item) {
+                        var isSelected = String(item.MaKhungGio) === String(selectedSlotId) && item.Con;
+                        if (isSelected) {
+                            stillValid = true;
+                            $('#sumSlot').text(ngay + ' | ' + item.TenKhungGio);
+                        }
+                        var cls = item.Con ? ('slot-btn available' + (isSelected ? ' active' : '')) : 'slot-btn disabled';
+                        var stateText = item.Con ? 'Còn chỗ' : 'Hết chỗ / Quá giờ';
+                        var disabledAttr = item.Con ? '' : 'disabled="disabled"';
+
+                        html += '<button type="button" class="' + cls + '" data-id="' + item.MaKhungGio + '" data-ten="' + item.TenKhungGio + '" ' + disabledAttr + '>'
+                            + '<span class="slot-time">' + item.TenKhungGio + '</span>'
+                            + '<span class="slot-state ' + (item.Con ? '' : 'text-danger') + '">' + stateText + '</span>'
+                            + '</button>';
+                    });
+
+                    if (!stillValid) {
+                        selectedSlotId = '';
+                        $('#MaKhungGio').val('');
+                        $('#sumSlot').text('Chưa chọn');
+                    }
+
+                    $('#slotContainer').html(html);
+                }).fail(function () {
+                    $('#slotContainer').html('<div class="text-danger small">Không tải được danh sách khung giờ.</div>');
+                });
+            }
+
+            $('#MaThuCung').on('change', filterServicesByPet);
+            $(document).on('change', '.cb-dichvu', updateSummary);
+            $('#NgayHen').on('change', loadTimeSlots);
+
+            $(document).on('click', '.slot-btn.available', function () {
+                $('.slot-btn').removeClass('active');
+                $(this).addClass('active');
+                selectedSlotId = $(this).data('id');
+                $('#MaKhungGio').val(selectedSlotId);
+                $('#sumSlot').text($('#NgayHen').val() + ' | ' + $(this).data('ten'));
+            });
+
+            filterServicesByPet();
+            loadTimeSlots();
+        });
+    </script>
+}

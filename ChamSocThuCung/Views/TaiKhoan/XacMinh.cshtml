@@ -1,0 +1,41 @@
+@model ChamSocThuCung.Models.ViewModels.XacMinhVM
+@{
+    ViewBag.Title = "Xác minh câu hỏi bảo mật";
+}
+@Html.Partial("_Banner", new ViewDataDictionary
+{
+    { "BannerTitle", "Xác Minh Bảo Mật" },
+    { "ParentText", "Quên mật khẩu" },
+    { "ParentUrl", Url.Action("QuenMatKhau", "TaiKhoan") }
+})
+
+<section class="section-pad">
+    <div class="container">
+        <div class="patte-form-card mx-auto" style="max-width: 580px;">
+            <h3>Bước 2: Trả Lời Câu Hỏi Bảo Mật</h3>
+            <p class="small text-muted mb-3">Tài khoản: <strong>@Model.Email</strong></p>
+
+            <div class="alert alert-warning rounded-4 mb-4">
+                <span class="small d-block text-muted mb-1">Câu hỏi bảo mật của bạn:</span>
+                <strong>@Model.CauHoiBaoMat</strong>
+            </div>
+
+            @using (Html.BeginForm("XacMinh", "TaiKhoan", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.CauTraLoi, new { @class = "form-label-bold" })
+                    @Html.TextBoxFor(m => m.CauTraLoi, new { @class = "patte-input", placeholder = "Nhập câu trả lời (không phân biệt hoa/thường hay dấu)" })
+                    @Html.ValidationMessageFor(m => m.CauTraLoi)
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="@Url.Action("QuenMatKhau", "TaiKhoan")" class="btn-patte-outline">Đổi email khác</a>
+                    <button type="submit" class="btn-patte">Xác minh</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>

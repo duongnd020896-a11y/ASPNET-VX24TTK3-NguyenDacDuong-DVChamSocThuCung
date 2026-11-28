@@ -1,0 +1,136 @@
+@model ChamSocThuCung.Models.ViewModels.TrangChuVM
+@{
+    ViewBag.Title = "Trang chủ";
+    var teamImages = new[] { "~/Content/patte/img/team-1.jpg", "~/Content/patte/img/team-2.jpg", "~/Content/patte/img/team-3.jpg" };
+}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <div class="hero-text">
+                    <h1>Chăm Sóc Thú Cưng Tại Nhà</h1>
+                    <h3>Chủ thú cưng bận rộn? Đặt lịch tắm, cắt tỉa, y tế theo khung giờ và nhân viên sẽ đến tận nhà phục vụ chu đáo.</h3>
+                    <div class="hero-buttons d-flex flex-wrap gap-3 mt-4">
+                        <a href="@Url.Action("Tao", "DatLich")" class="btn-patte">Đặt lịch ngay</a>
+                        <a href="@Url.Action("Index", "DichVu")" class="btn-patte-outline">Xem dịch vụ</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-img text-center">
+                    <img src="@Url.Content("~/Content/patte/img/hero-img-1.png")" alt="Chăm sóc thú cưng tại nhà" style="max-height:420px; width:auto; max-width:100%; margin:0 auto;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-box">
+                    <div class="feature-box-img">
+                        <img src="@Url.Content("~/Content/patte/img/we-provide-1.jpg")" alt="Đặt lịch theo khung giờ" />
+                    </div>
+                    <div class="feature-box-body">
+                        <a href="@Url.Action("Tao", "DatLich")"><h5>Khung Giờ Linh Hoạt</h5></a>
+                        <p>5 khung giờ cố định mỗi ngày từ 08:00 đến 19:00, kiểm tra chỗ trống trực tuyến theo ngày bạn chọn.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-box">
+                    <div class="feature-box-img">
+                        <img src="@Url.Content("~/Content/patte/img/we-provide-2.jpg")" alt="Tự động phân công nhân viên" />
+                    </div>
+                    <div class="feature-box-body">
+                        <a href="@Url.Action("Index", "DichVu")"><h5>Tự Động Phân Công</h5></a>
+                        <p>Đặt lịch xong là có ngay nhân viên phụ trách, không cần chờ duyệt. Thanh toán tiền mặt khi hoàn thành.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-box">
+                    <div class="feature-box-img">
+                        <img src="@Url.Content("~/Content/patte/img/we-provide-3.jpg")" alt="Hồ sơ thú cưng" />
+                    </div>
+                    <div class="feature-box-body">
+                        <a href="@Url.Action("Index", "ThuCung")"><h5>Phù Hợp Từng Thú Cưng</h5></a>
+                        <p>Quản lý hồ sơ thú cưng chi tiết (loài, cân nặng, dị ứng) và lọc chính xác dịch vụ dành riêng cho Chó hoặc Mèo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad bg-light-cream">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-subtitle">Dịch Vụ Chăm Sóc Tại Nhà</span>
+            <h2 class="section-title">Dịch Vụ Nổi Bật</h2>
+        </div>
+        <div class="row g-4">
+            @foreach (var dv in Model.DichVuNoiBat)
+            {
+                var imgSrc = string.IsNullOrEmpty(dv.HinhAnh) ? Url.Content("~/Content/patte/img/pricing-1.jpg") : Url.Content(dv.HinhAnh);
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card">
+                        <div class="service-card-img">
+                            <img src="@imgSrc" alt="@dv.TenDichVu" />
+                            <span class="service-badge-cat">@dv.LoaiDichVu</span>
+                            <span class="service-badge-pet">@dv.LoaiThuCungApDung</span>
+                        </div>
+                        <div class="service-card-body">
+                            <a href="@Url.Action("ChiTiet", "DichVu", new { id = dv.MaDichVu })" class="service-card-title">@dv.TenDichVu</a>
+                            <p class="small text-muted mb-3">@(string.IsNullOrEmpty(dv.MoTa) ? "Chăm sóc tận nhà chuyên nghiệp, an toàn cho thú cưng." : (dv.MoTa.Length > 110 ? dv.MoTa.Substring(0, 110) + "..." : dv.MoTa))</p>
+                            <div class="service-card-meta">
+                                <div>
+                                    <div class="service-price">@ChuoiHelper.DinhDangTien(dv.Gia)</div>
+                                    <div class="service-duration"><i class="fa-regular fa-clock me-1"></i>@dv.ThoiLuongPhut phút</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="@Url.Action("ChiTiet", "DichVu", new { id = dv.MaDichVu })" class="btn-patte-outline py-2 px-3">Chi tiết</a>
+                                    <a href="@Url.Action("Tao", "DatLich", new { maDichVu = dv.MaDichVu })" class="btn-patte py-2 px-3">Đặt</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a href="@Url.Action("Index", "DichVu")" class="btn-patte">Xem tất cả dịch vụ</a>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-subtitle">Đội Ngũ Chuyên Nghiệp</span>
+            <h2 class="section-title">Nhân Viên Chăm Sóc</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @for (int i = 0; i < Model.NhanVienTieuBieu.Count; i++)
+            {
+                var nv = Model.NhanVienTieuBieu[i];
+                var avatar = Url.Content(teamImages[i % teamImages.Length]);
+                <div class="col-lg-4 col-md-6">
+                    <div class="staff-card">
+                        <div class="staff-card-avatar">
+                            <img src="@avatar" alt="@nv.HoTen" />
+                        </div>
+                        <div class="staff-card-body">
+                            <span class="staff-badge">@nv.ChuyenMon</span>
+                            <h4 class="staff-name">@nv.HoTen</h4>
+                            <p class="staff-exp">@(nv.NamKinhNghiem.HasValue ? (nv.NamKinhNghiem.Value + " năm kinh nghiệm") : "Nhân viên chuyên nghiệp")</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

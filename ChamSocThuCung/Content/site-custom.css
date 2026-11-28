@@ -1,0 +1,950 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap');
+
+:root {
+    --pc-primary: #fa441d;
+    --pc-primary-dark: #d93511;
+    --pc-primary-light: #fff3f0;
+    --pc-purple: #940c69;
+    --pc-yellow: #feda46;
+    --pc-cream: #fff8e5;
+    --pc-light-cream: #faf7f0;
+    --pc-text: #2c2c2c;
+    --pc-muted: #666666;
+    --pc-border: #ede7dc;
+}
+
+body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    color: var(--pc-text);
+    background-color: #ffffff;
+}
+
+h1, h2, .section-title, .hero-text h1 {
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+h3, h4, h5, h6, .btn-patte, .nav-menu li > a {
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+p {
+    font-size: 15px;
+    line-height: 25px;
+    color: #4a4a4a;
+}
+
+/* ==========================================================================
+   Header & Navigation (Single row, unified, clean & modern)
+   ========================================================================== */
+header.site-header {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    background-color: #ffffff !important;
+    border-bottom: 1px solid var(--pc-border) !important;
+    z-index: 1000 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+}
+
+.top-bar, .bottom-bar {
+    display: none !important;
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 74px;
+}
+
+.header-logo img {
+    max-height: 44px;
+    width: auto;
+}
+
+.header-nav .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.header-nav .nav-menu li a {
+    font-size: 15px;
+    font-weight: 600;
+    color: #2b2b2b;
+    text-decoration: none;
+    padding: 8px 0;
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.header-nav .nav-menu li a:hover {
+    color: var(--pc-primary);
+}
+
+.header-nav .nav-menu li a.active {
+    color: var(--pc-primary);
+}
+
+.header-nav .nav-menu li a.active::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--pc-primary);
+    border-radius: 2px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-auth {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.header-auth .auth-link {
+    color: #2b2b2b;
+    text-decoration: none;
+    padding: 6px 4px;
+    transition: color 0.2s ease;
+}
+
+.header-auth .auth-link:hover {
+    color: var(--pc-primary);
+}
+
+.header-auth .auth-divider {
+    color: #bbb;
+    margin: 0 4px;
+}
+
+.btn-user-dropdown {
+    background-color: #f7f4ed;
+    border: 1px solid #e5ded0;
+    color: #222;
+    border-radius: 30px;
+    padding: 7px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-user-dropdown i {
+    color: var(--pc-primary);
+    font-size: 16px;
+}
+
+.btn-user-dropdown:hover {
+    background-color: #ede6d6;
+}
+
+.btn-nav-book {
+    background-color: var(--pc-primary);
+    color: #fff !important;
+    padding: 9px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--pc-primary);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-nav-book:hover {
+    background-color: #fff;
+    color: var(--pc-primary) !important;
+}
+
+.bar-menu {
+    font-size: 20px;
+    color: #222;
+    cursor: pointer;
+    padding: 6px;
+}
+
+/* ==========================================================================
+   Page Banner (Streamlined Breadcrumb Header)
+   ========================================================================== */
+.page-banner {
+    background-color: #fcfaf6;
+    border-bottom: 1px solid var(--pc-border);
+    padding: 24px 0;
+    margin-bottom: 30px;
+}
+
+.page-banner-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.page-banner-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.page-banner .breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+}
+
+.page-banner .breadcrumb-item a {
+    color: #666;
+    text-decoration: none;
+}
+
+.page-banner .breadcrumb-item a:hover {
+    color: var(--pc-primary);
+}
+
+.page-banner .breadcrumb-item.active {
+    color: var(--pc-primary);
+    font-weight: 600;
+}
+
+/* Reset template banner in case of old classes */
+.banner {
+    padding-top: 30px !important;
+    padding-bottom: 30px !important;
+}
+
+/* ==========================================================================
+   Hero Section (Streamlined - NO dots, NO overlapping)
+   ========================================================================== */
+.hero-section {
+    background-color: #fffaf2;
+    padding: 65px 0 !important;
+    border-bottom: 1px solid var(--pc-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-text h1 {
+    font-size: 46px;
+    line-height: 1.2;
+    color: #1a1a1a;
+    margin-bottom: 16px;
+}
+
+.hero-text h3 {
+    font-size: 17px;
+    line-height: 1.6;
+    font-weight: 400;
+    color: #555;
+    margin-bottom: 0;
+}
+
+.hero-buttons {
+    position: relative;
+    z-index: 5;
+}
+
+.hero-img {
+    padding-top: 0 !important;
+}
+
+/* Absolutely ensure no owl dots or lines cover anything */
+.hero-section .owl-dots,
+.hero-one-slider .owl-dots,
+.hero-section .owl-nav,
+.hero-one-slider .owl-nav {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* ==========================================================================
+   Sections & Typography
+   ========================================================================== */
+.section-pad {
+    padding: 55px 0;
+}
+
+.bg-light-cream {
+    background-color: var(--pc-light-cream);
+}
+
+.section-header {
+    margin-bottom: 36px;
+}
+
+.section-subtitle {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pc-primary);
+    margin-bottom: 6px;
+}
+
+.section-title {
+    font-size: 32px;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+/* ==========================================================================
+   Feature Boxes (Streamlined we-provide)
+   ========================================================================== */
+.feature-box {
+    background: #ffffff;
+    border: 1px solid var(--pc-border);
+    border-radius: 18px;
+    padding: 24px;
+    text-align: center;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-box:hover {
+    transform: translateY(-4px);
+    border-color: var(--pc-primary);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.feature-box-img {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--pc-cream);
+    border: 3px solid #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.feature-box-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.feature-box h5 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+}
+
+.feature-box a {
+    text-decoration: none;
+}
+
+.feature-box a:hover h5 {
+    color: var(--pc-primary);
+}
+
+.feature-box p {
+    font-size: 14px;
+    line-height: 22px;
+    color: #666;
+    margin: 0;
+}
+
+/* ==========================================================================
+   Service Cards
+   ========================================================================== */
+.service-card {
+    background: #fff;
+    border: 1px solid var(--pc-border);
+    border-radius: 18px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--pc-primary);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+}
+
+.service-card-img {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background-color: var(--pc-cream);
+}
+
+.service-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-card-img img {
+    transform: scale(1.03);
+}
+
+.service-badge-pet {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--pc-purple);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.service-badge-cat {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--pc-yellow);
+    color: #000;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.service-card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.service-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    text-decoration: none;
+    display: block;
+}
+
+.service-card-title:hover {
+    color: var(--pc-primary);
+}
+
+.service-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    margin-top: auto;
+    border-top: 1px dashed #e6e0d4;
+}
+
+.service-price {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--pc-primary);
+}
+
+.service-duration {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--pc-muted);
+}
+
+/* ==========================================================================
+   Staff Cards (Streamlined team-working)
+   ========================================================================== */
+.staff-card {
+    background: #ffffff;
+    border: 1px solid var(--pc-border);
+    border-radius: 18px;
+    padding: 26px 20px;
+    text-align: center;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.staff-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+}
+
+.staff-card-avatar {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.staff-card-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.staff-badge {
+    display: inline-block;
+    background: var(--pc-primary-light);
+    color: var(--pc-primary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+}
+
+.staff-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+}
+
+.staff-exp {
+    font-size: 13px;
+    color: #777;
+    margin: 0;
+}
+
+/* ==========================================================================
+   Buttons & Inputs
+   ========================================================================== */
+.btn-patte {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--pc-primary);
+    color: #fff !important;
+    border: 2px solid var(--pc-primary);
+    border-radius: 30px;
+    padding: 10px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-patte:hover {
+    background-color: #fff;
+    color: var(--pc-primary) !important;
+}
+
+.btn-patte-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: #fff;
+    color: #333 !important;
+    border: 2px solid #ded8cc;
+    border-radius: 30px;
+    padding: 9px 20px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-patte-outline:hover {
+    border-color: var(--pc-primary);
+    color: var(--pc-primary) !important;
+}
+
+/* Auth & Standard Form Box */
+.patte-form-card {
+    background: #fff;
+    border: 1px solid var(--pc-border);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+}
+
+.patte-form-card h3 {
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+input.patte-input, .patte-select, .patte-textarea {
+    width: 100%;
+    border-radius: 12px;
+    border: 1.5px solid #dfd9ce;
+    padding: 11px 15px;
+    font-size: 14px;
+    color: #111;
+    background-color: #fff;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input.patte-input {
+    height: auto;
+}
+
+input.patte-input::placeholder {
+    color: #6c757d;
+}
+
+input.patte-input:focus, .patte-select:focus, .patte-textarea:focus {
+    border-color: var(--pc-primary);
+    box-shadow: 0 0 0 3px rgba(250, 68, 29, 0.12);
+}
+
+.form-label-bold {
+    font-weight: 600;
+    font-size: 14px;
+    color: #222;
+    margin-bottom: 6px;
+    display: block;
+}
+
+/* ==========================================================================
+   Booking & Slots
+   ========================================================================== */
+.booking-service-item {
+    border: 1.5px solid #e8e2d5;
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+}
+
+.booking-service-item.selected {
+    border-color: var(--pc-primary);
+    background-color: #fff8f5;
+}
+
+.booking-service-item.incompatible {
+    display: none;
+}
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+}
+
+.slot-btn {
+    border: 1.5px solid #e0dad0;
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.slot-btn .slot-time {
+    font-weight: 700;
+    font-size: 14px;
+    color: #111;
+    display: block;
+}
+
+.slot-btn .slot-state {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 3px;
+    display: block;
+}
+
+.slot-btn.available:hover {
+    border-color: var(--pc-primary);
+}
+
+.slot-btn.active {
+    border-color: var(--pc-primary);
+    background-color: var(--pc-primary);
+}
+
+.slot-btn.active .slot-time,
+.slot-btn.active .slot-state {
+    color: #fff;
+}
+
+.slot-btn.disabled {
+    background-color: #f5f5f5;
+    border-color: #e5e5e5;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.booking-summary-card {
+    background: var(--pc-cream);
+    border: 1.5px solid #f2ddae;
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+}
+
+/* ==========================================================================
+   Validation Messages
+   ========================================================================== */
+.field-validation-error {
+    color: #dc3545;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 4px;
+    display: block;
+}
+
+.validation-summary-errors {
+    background-color: #fff2f2;
+    border: 1px solid #f5c2c7;
+    color: #842029;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.validation-summary-errors li {
+    display: list-item;
+    list-style: disc;
+}
+
+/* ==========================================================================
+   Pet Cards & Tables
+   ========================================================================== */
+.pet-card {
+    border: 1px solid var(--pc-border);
+    border-radius: 18px;
+    padding: 22px;
+    background: #fff;
+    height: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pet-card:hover {
+    border-color: var(--pc-primary);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+}
+
+.table-patte {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--pc-border);
+    background: #fff;
+}
+
+.table-patte thead tr {
+    background-color: #faf7f0 !important;
+}
+
+.table-patte thead th {
+    font-weight: 700;
+    font-size: 14px;
+    color: #222;
+    border-bottom: 1px solid var(--pc-border);
+    padding: 13px 15px;
+}
+
+.table-patte tbody td {
+    padding: 13px 15px;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+/* ==========================================================================
+   Site Footer (Streamlined & Clean)
+   ========================================================================== */
+.site-footer {
+    background-color: #faf8f5;
+    border-top: 1px solid var(--pc-border);
+    padding: 60px 0 30px;
+    position: relative;
+}
+
+.site-footer .logo img {
+    max-height: 44px;
+    margin-bottom: 16px;
+}
+
+.site-footer .logo p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 16px;
+}
+
+.site-footer .widget-title h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 14px;
+}
+
+.site-footer .widget-title .boder {
+    width: 40px;
+    height: 2px;
+    background-color: var(--pc-primary);
+    margin-bottom: 18px;
+}
+
+.site-footer .widget-title ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.site-footer .widget-title ul li {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.site-footer .widget-title ul li a {
+    color: #555;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-footer .widget-title ul li a:hover {
+    color: var(--pc-primary);
+}
+
+.site-footer .widget-title ul li i {
+    font-size: 11px;
+    color: var(--pc-primary);
+    margin-right: 8px;
+}
+
+.site-footer .copyright {
+    margin-top: 45px;
+    padding-top: 20px;
+    border-top: 1px solid #ebe4d5;
+    text-align: center;
+}
+
+.site-footer .copyright p {
+    font-size: 13px;
+    color: #888;
+    margin: 0;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 991px) {
+    .header-inner {
+        height: 64px;
+    }
+    .hero-text h1 {
+        font-size: 34px;
+    }
+    .page-banner-title {
+        font-size: 22px;
+    }
+}
+
+/* ==========================================================================
+   Fix Button Artifacts & Register Callout Card (DangNhap)
+   ========================================================================== */
+.button::before,
+.button::after,
+button.button::before,
+button.button::after {
+    display: none !important;
+    content: none !important;
+}
+
+.register-callout-card {
+    background: linear-gradient(135deg, #8a0c62 0%, #680549 100%);
+    border-radius: 20px;
+    padding: 36px 32px;
+    color: #ffffff;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(104, 5, 73, 0.2);
+}
+
+.register-callout-card h3 {
+    color: #ffffff !important;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.register-callout-card p {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-size: 14px;
+    line-height: 24px;
+    margin-bottom: 22px;
+}
+
+.register-callout-card ul.list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 26px 0;
+}
+
+.register-callout-card ul.list li {
+    color: #ffffff !important;
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.register-callout-card ul.list li i {
+    color: var(--pc-yellow) !important;
+    font-size: 14px;
+    margin-right: 10px;
+}
+
+.btn-patte-yellow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--pc-yellow);
+    color: #111111 !important;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 30px;
+    padding: 11px 26px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.btn-patte-yellow:hover {
+    background-color: #ffffff;
+    color: var(--pc-primary) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}

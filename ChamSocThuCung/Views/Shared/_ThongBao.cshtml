@@ -1,0 +1,26 @@
+@{
+    var thanhCong = TempData["ThanhCong"] as string;
+    var loi = TempData["Loi"] as string;
+    var thongTin = TempData["ThongTin"] as string;
+}
+@if (!string.IsNullOrWhiteSpace(thanhCong))
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i>@thanhCong
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(loi))
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 mb-4" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>@loi
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(thongTin))
+{
+    <div class="alert alert-info alert-dismissible fade show rounded-4 mb-4" role="alert">
+        <i class="fa-solid fa-circle-info me-2"></i>@thongTin
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}

@@ -1,0 +1,7 @@
+@{
+    var trangThai = ViewData.ModelState[ViewData.TemplateInfo.HtmlFieldPrefix];
+}
+@if (trangThai != null && trangThai.Errors.Any(loi => !string.IsNullOrWhiteSpace(loi.ErrorMessage)))
+{
+    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger", role = "alert" })
+}

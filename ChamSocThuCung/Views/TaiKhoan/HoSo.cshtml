@@ -1,0 +1,51 @@
+@model ChamSocThuCung.Models.ViewModels.HoSoVM
+@{
+    ViewBag.Title = "Hồ sơ cá nhân";
+}
+@Html.Partial("_Banner", new ViewDataDictionary { { "BannerTitle", "Hồ Sơ Cá Nhân" } })
+
+<section class="section-pad">
+    <div class="container">
+        <div class="patte-form-card mx-auto" style="max-width: 680px;">
+            @Html.Partial("_ThongBao")
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <h3 class="mb-0">Thông Tin Tài Khoản</h3>
+                <a href="@Url.Action("DoiMatKhau", "TaiKhoan")" class="btn-patte-outline py-2 px-3">
+                    <i class="fa-solid fa-key me-1"></i>Đổi mật khẩu
+                </a>
+            </div>
+
+            @using (Html.BeginForm("HoSo", "TaiKhoan", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-bold">Email đăng nhập</label>
+                        <input type="text" class="patte-input bg-light" value="@Model.Email" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.HoTen, new { @class = "form-label-bold" })
+                        @Html.TextBoxFor(m => m.HoTen, new { @class = "patte-input" })
+                        @Html.ValidationMessageFor(m => m.HoTen)
+                    </div>
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.SoDienThoai, new { @class = "form-label-bold" })
+                        @Html.TextBoxFor(m => m.SoDienThoai, new { @class = "patte-input" })
+                        @Html.ValidationMessageFor(m => m.SoDienThoai)
+                    </div>
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.DiaChi, new { @class = "form-label-bold" })
+                        @Html.TextBoxFor(m => m.DiaChi, new { @class = "patte-input", placeholder = "Địa chỉ mặc định khi đặt dịch vụ tại nhà" })
+                        @Html.ValidationMessageFor(m => m.DiaChi)
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn-patte">Lưu thay đổi</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>

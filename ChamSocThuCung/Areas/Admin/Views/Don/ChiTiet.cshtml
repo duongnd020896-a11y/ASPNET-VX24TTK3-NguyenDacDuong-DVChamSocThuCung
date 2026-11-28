@@ -1,0 +1,152 @@
+@model ChamSocThuCung.Models.DonDatLich
+@{
+    ViewBag.Title = "Chi tiết đơn #" + Model.MaDon;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <a href="@Url.Action("Index", "Don", new { area = "Admin" })" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i>Quay lại danh sách
+    </a>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.TrangThai == TrangThaiDonHelper.DaDat)
+        {
+            using (Html.BeginForm("BatDau", "Don", new { area = "Admin", id = Model.MaDon }, FormMethod.Post, new { @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning btn-sm fw-semibold">
+                    <i class="fa-solid fa-play me-1"></i>Bắt đầu thực hiện
+                </button>
+            }
+        }
+        @if (Model.TrangThai == TrangThaiDonHelper.DangThucHien)
+        {
+            using (Html.BeginForm("HoanThanh", "Don", new { area = "Admin", id = Model.MaDon }, FormMethod.Post, new { @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                    <i class="fa-solid fa-check me-1"></i>Hoàn thành (đã thu tiền mặt)
+                </button>
+            }
+        }
+        @if (Model.TrangThai == TrangThaiDonHelper.DaDat || Model.TrangThai == TrangThaiDonHelper.DangThucHien)
+        {
+            <button type="button" class="btn btn-danger btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalAdminHuyDon">
+                <i class="fa-solid fa-ban me-1"></i>Hủy đơn
+            </button>
+        }
+    </div>
+</div>
+
+@if (Model.TrangThai == TrangThaiDonHelper.DaHuy && !string.IsNullOrWhiteSpace(Model.LyDoHuy))
+{
+    <div class="alert alert-danger">
+        <strong>Lý do hủy đơn:</strong> @Model.LyDoHuy
+    </div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-4">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header"><h6 class="mb-0 fw-bold">Thông tin đơn &amp; khách hàng</h6></div>
+            <div class="admin-card-body small">
+                <p class="mb-2"><strong>Mã đơn:</strong> #@Model.MaDon</p>
+                <p class="mb-2"><strong>Trạng thái:</strong> <span class="@TrangThaiDonHelper.BadgeClass(Model.TrangThai)">@TrangThaiDonHelper.Ten(Model.TrangThai)</span></p>
+                <p class="mb-2"><strong>Ngày hẹn:</strong> @Model.NgayHen.ToString("dd/MM/yyyy") (@Model.KhungGio.TenKhungGio)</p>
+                <p class="mb-2"><strong>Khách hàng:</strong> @Model.NguoiDung.HoTen</p>
+                <p class="mb-2"><strong>Email:</strong> @Model.NguoiDung.Email</p>
+                <p class="mb-2"><strong>SĐT liên hệ tại nhà:</strong> @Model.SoDienThoaiLienHe</p>
+                <p class="mb-0"><strong>Địa chỉ thực hiện:</strong> @Model.DiaChiThucHien</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header"><h6 class="mb-0 fw-bold">Hồ sơ thú cưng</h6></div>
+            <div class="admin-card-body small">
+                <p class="mb-2"><strong>Tên thú cưng:</strong> @Model.ThuCung.TenThuCung</p>
+                <p class="mb-2"><strong>Loài / Giống:</strong> @Model.ThuCung.Loai @(string.IsNullOrEmpty(Model.ThuCung.Giong) ? "" : ("- " + Model.ThuCung.Giong))</p>
+                <p class="mb-2"><strong>Giới tính:</strong> @(string.IsNullOrEmpty(Model.ThuCung.GioiTinh) ? "Chưa rõ" : Model.ThuCung.GioiTinh)</p>
+                <p class="mb-2"><strong>Tuổi:</strong> @Model.ThuCung.HienThiTuoi</p>
+                <p class="mb-2"><strong>Cân nặng:</strong> @(Model.ThuCung.CanNang.HasValue ? (Model.ThuCung.CanNang.Value.ToString("0.##") + " kg") : "Chưa rõ")</p>
+                <p class="mb-0"><strong>Lưu ý thú cưng:</strong> @(string.IsNullOrEmpty(Model.ThuCung.GhiChu) ? "Không có" : Model.ThuCung.GhiChu)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header"><h6 class="mb-0 fw-bold">Nhân viên phụ trách &amp; Ghi chú</h6></div>
+            <div class="admin-card-body small">
+                <p class="mb-2"><strong>Nhân viên:</strong> @Model.NhanVien.HoTen</p>
+                <p class="mb-2"><strong>SĐT nhân viên:</strong> @Model.NhanVien.SoDienThoai</p>
+                <p class="mb-3"><strong>Chuyên môn:</strong> @Model.NhanVien.ChuyenMon</p>
+                <hr />
+                <p class="mb-1"><strong>Ghi chú đơn hàng:</strong></p>
+                <p class="mb-0 text-muted">@(string.IsNullOrWhiteSpace(Model.GhiChu) ? "Không có ghi chú" : Model.GhiChu)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header"><h6 class="mb-0 fw-bold">Chi tiết dịch vụ</h6></div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Tên dịch vụ</th>
+                        <th>Loại dịch vụ</th>
+                        <th>Thời lượng lúc đặt</th>
+                        <th class="text-end">Đơn giá lúc đặt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ct in Model.ChiTietDonDatLich)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@ct.DichVu.TenDichVu</td>
+                            <td>@ct.DichVu.LoaiDichVu</td>
+                            <td>@ct.ThoiLuongPhut phút</td>
+                            <td class="text-end fw-semibold">@ChuoiHelper.DinhDangTien(ct.DonGia)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-light">
+                        <th colspan="3" class="text-end">Tổng tiền thu mặt:</th>
+                        <th class="text-end text-danger fs-6">@ChuoiHelper.DinhDangTien(Model.TongTien)</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (Model.TrangThai == TrangThaiDonHelper.DaDat || Model.TrangThai == TrangThaiDonHelper.DangThucHien)
+{
+    <div class="modal fade" id="modalAdminHuyDon" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                @using (Html.BeginForm("Huy", "Don", new { area = "Admin" }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.MaDon" />
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Hủy đơn đặt lịch #@Model.MaDon</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Lý do hủy đơn <span class="text-danger">*</span></label>
+                            <textarea name="lyDo" class="form-control" rows="3" required maxlength="250" placeholder="Bắt buộc nhập lý do hủy đơn..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-danger">Xác nhận hủy đơn</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

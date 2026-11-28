@@ -1,0 +1,29 @@
+@model System.Web.Routing.RouteValueDictionary
+@{
+    int trang = Model != null && Model.ContainsKey("Trang") ? (int)Model["Trang"] : 1;
+    int tongTrang = Model != null && Model.ContainsKey("TongTrang") ? (int)Model["TongTrang"] : 1;
+    int tongBanGhi = Model != null && Model.ContainsKey("TongBanGhi") ? (int)Model["TongBanGhi"] : 0;
+    string urlTemplate = Model != null && Model.ContainsKey("UrlTemplate") ? (string)Model["UrlTemplate"] : "#";
+}
+@if (tongTrang > 1)
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-2">
+        <span class="text-muted small">Trang @trang / @tongTrang (Tổng @tongBanGhi mục)</span>
+        <nav aria-label="Phân trang">
+            <ul class="pagination mb-0">
+                <li class="page-item @(trang <= 1 ? "disabled" : "")">
+                    <a class="page-link" href="@(trang <= 1 ? "#" : urlTemplate.Replace("__PAGE__", (trang - 1).ToString()))">&laquo; Trước</a>
+                </li>
+                @for (int i = 1; i <= tongTrang; i++)
+                {
+                    <li class="page-item @(i == trang ? "active" : "")">
+                        <a class="page-link" href="@urlTemplate.Replace("__PAGE__", i.ToString())">@i</a>
+                    </li>
+                }
+                <li class="page-item @(trang >= tongTrang ? "disabled" : "")">
+                    <a class="page-link" href="@(trang >= tongTrang ? "#" : urlTemplate.Replace("__PAGE__", (trang + 1).ToString()))">Sau &raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}

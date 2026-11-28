@@ -1,0 +1,138 @@
+@model ChamSocThuCung.Helpers.DanhSachPhanTrang<ChamSocThuCung.Models.DichVu>
+@{
+    ViewBag.Title = "Quản lý dịch vụ";
+    var tuKhoa = ViewBag.TuKhoa as string;
+    var loaiDichVu = ViewBag.LoaiDichVu as string;
+    var loaiThuCung = ViewBag.LoaiThuCung as string;
+    bool? hoatDong = ViewBag.HoatDong as bool?;
+    var dsLoaiDv = new[] { "Tắm", "Cắt tỉa", "Y tế", "Trông giữ" };
+    var dsLoaiPet = new[] { "Tất cả", "Chó", "Mèo" };
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Index", "DichVu", new { area = "Admin" }, FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Tìm kiếm</label>
+                <input type="text" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Tên hoặc loại dịch vụ..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small">Nhóm dịch vụ</label>
+                <select name="loaiDichVu" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var item in dsLoaiDv)
+                    {
+                        <option value="@item" @(loaiDichVu == item ? "selected" : "")>@item</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small">Thú cưng áp dụng</label>
+                <select name="loaiThuCung" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var item in dsLoaiPet)
+                    {
+                        <option value="@item" @(loaiThuCung == item ? "selected" : "")>@item</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small">Trạng thái</label>
+                <select name="hoatDong" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="true" @(hoatDong == true ? "selected" : "")>Đang hiển thị</option>
+                    <option value="false" @(hoatDong == false ? "selected" : "")>Đang ẩn</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-admin-primary flex-grow-1">Lọc</button>
+                <a href="@Url.Action("Index", "DichVu", new { area = "Admin" })" class="btn btn-outline-secondary" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i></a>
+                <a href="@Url.Action("Them", "DichVu", new { area = "Admin" })" class="btn btn-success"><i class="fa-solid fa-plus me-1"></i>Thêm</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Danh sách dịch vụ (@Model.TongBanGhi)</h5>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="text-center py-5 text-muted">Không có dịch vụ nào phù hợp.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Dịch vụ</th>
+                            <th>Loại</th>
+                            <th>Áp dụng</th>
+                            <th class="text-end">Giá</th>
+                            <th>Thời lượng</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dv in Model.Items)
+                        {
+                            var imgSrc = string.IsNullOrEmpty(dv.HinhAnh) ? Url.Content("~/Content/patte/img/pricing-1.jpg") : Url.Content(dv.HinhAnh);
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@imgSrc" alt="@dv.TenDichVu" class="rounded" style="width:48px; height:48px; object-fit:cover;" />
+                                        <div>
+                                            <div class="fw-bold">@dv.TenDichVu</div>
+                                            @if (!string.IsNullOrWhiteSpace(dv.LuuYTruocKhiDat))
+                                            {
+                                                <div class="small text-muted">Lưu ý: @dv.LuuYTruocKhiDat</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@dv.LoaiDichVu</td>
+                                <td><span class="badge bg-light text-dark border">@dv.LoaiThuCungApDung</span></td>
+                                <td class="text-end fw-bold text-danger">@ChuoiHelper.DinhDangTien(dv.Gia)</td>
+                                <td>@dv.ThoiLuongPhut phút</td>
+                                <td>
+                                    @if (dv.HoatDong)
+                                    {
+                                        <span class="badge bg-success">Hiển thị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Đang ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="@Url.Action("Sua", "DichVu", new { area = "Admin", id = dv.MaDichVu })" class="btn btn-sm btn-outline-primary me-1">Sửa</a>
+                                    @using (Html.BeginForm("DoiTrangThai", "DichVu", new { area = "Admin", id = dv.MaDichVu }, FormMethod.Post, new { @class = "d-inline" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(dv.HoatDong ? "btn-outline-warning" : "btn-outline-success")">
+                                            @(dv.HoatDong ? "Ẩn" : "Hiện")
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 pb-3">
+                @Html.Partial("_PhanTrangAdmin", new System.Web.Routing.RouteValueDictionary
+                {
+                    { "Trang", Model.TrangHienTai },
+                    { "TongTrang", Model.TongTrang },
+                    { "TongBanGhi", Model.TongBanGhi },
+                    { "UrlTemplate", Url.Action("Index", "DichVu", new { area = "Admin", tuKhoa = tuKhoa, loaiDichVu = loaiDichVu, loaiThuCung = loaiThuCung, hoatDong = hoatDong, trang = "__PAGE__" }) }
+                })
+            </div>
+        }
+    </div>
+</div>

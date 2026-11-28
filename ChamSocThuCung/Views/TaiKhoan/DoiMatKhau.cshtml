@@ -1,0 +1,48 @@
+@model ChamSocThuCung.Models.ViewModels.DoiMatKhauVM
+@{
+    ViewBag.Title = "Đổi mật khẩu";
+}
+@Html.Partial("_Banner", new ViewDataDictionary
+{
+    { "BannerTitle", "Đổi Mật Khẩu" },
+    { "ParentText", "Hồ sơ cá nhân" },
+    { "ParentUrl", Url.Action("HoSo", "TaiKhoan") }
+})
+
+<section class="section-pad">
+    <div class="container">
+        <div class="patte-form-card mx-auto" style="max-width: 560px;">
+            @Html.Partial("_ThongBao")
+            <h3>Thay Đổi Mật Khẩu</h3>
+
+            @using (Html.BeginForm("DoiMatKhau", "TaiKhoan", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.MatKhauCu, new { @class = "form-label-bold" })
+                    @Html.PasswordFor(m => m.MatKhauCu, new { @class = "patte-input", placeholder = "Nhập mật khẩu hiện tại" })
+                    @Html.ValidationMessageFor(m => m.MatKhauCu)
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.MatKhauMoi, new { @class = "form-label-bold" })
+                    @Html.PasswordFor(m => m.MatKhauMoi, new { @class = "patte-input", placeholder = "Tối thiểu 8 ký tự, gồm chữ và số" })
+                    @Html.ValidationMessageFor(m => m.MatKhauMoi)
+                </div>
+
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.XacNhanMatKhauMoi, new { @class = "form-label-bold" })
+                    @Html.PasswordFor(m => m.XacNhanMatKhauMoi, new { @class = "patte-input", placeholder = "Nhập lại mật khẩu mới" })
+                    @Html.ValidationMessageFor(m => m.XacNhanMatKhauMoi)
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="@Url.Action("HoSo", "TaiKhoan")" class="btn-patte-outline">Quay lại hồ sơ</a>
+                    <button type="submit" class="btn-patte">Cập nhật mật khẩu</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>

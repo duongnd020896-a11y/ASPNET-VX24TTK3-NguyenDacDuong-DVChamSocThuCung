@@ -1,0 +1,39 @@
+@model ChamSocThuCung.Models.ViewModels.DatLaiMatKhauVM
+@{
+    ViewBag.Title = "Đặt lại mật khẩu mới";
+}
+@Html.Partial("_Banner", new ViewDataDictionary
+{
+    { "BannerTitle", "Đặt Lại Mật Khẩu" },
+    { "ParentText", "Quên mật khẩu" },
+    { "ParentUrl", Url.Action("QuenMatKhau", "TaiKhoan") }
+})
+
+<section class="section-pad">
+    <div class="container">
+        <div class="patte-form-card mx-auto" style="max-width: 540px;">
+            <h3>Bước 3: Đặt Mật Khẩu Mới</h3>
+            <p class="small text-muted mb-4">Xác minh thành công. Phiên đặt lại mật khẩu có hiệu lực trong 10 phút.</p>
+
+            @using (Html.BeginForm("DatLaiMatKhau", "TaiKhoan", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.MatKhauMoi, new { @class = "form-label-bold" })
+                    @Html.PasswordFor(m => m.MatKhauMoi, new { @class = "patte-input", placeholder = "Tối thiểu 8 ký tự, gồm chữ và số" })
+                    @Html.ValidationMessageFor(m => m.MatKhauMoi)
+                </div>
+
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.XacNhanMatKhauMoi, new { @class = "form-label-bold" })
+                    @Html.PasswordFor(m => m.XacNhanMatKhauMoi, new { @class = "patte-input", placeholder = "Nhập lại mật khẩu mới" })
+                    @Html.ValidationMessageFor(m => m.XacNhanMatKhauMoi)
+                </div>
+
+                <button type="submit" class="btn-patte w-100">Lưu mật khẩu mới</button>
+            }
+        </div>
+    </div>
+</section>

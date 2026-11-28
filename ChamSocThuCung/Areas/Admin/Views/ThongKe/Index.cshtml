@@ -1,0 +1,67 @@
+@model IList<ChamSocThuCung.Models.ViewModels.ThongKeThangVM>
+@{
+    ViewBag.Title = "Thống kê doanh thu theo năm";
+    int nam = (int)ViewBag.Nam;
+    int namHienTai = (int)ViewBag.NamHienTai;
+    int tongSoDon = (int)ViewBag.TongSoDon;
+    decimal tongDoanhThu = (decimal)ViewBag.TongDoanhThu;
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Index", "ThongKe", new { area = "Admin" }, FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
+            <div class="col-md-3 col-sm-6">
+                <label class="form-label fw-semibold small">Chọn năm thống kê</label>
+                <select name="nam" class="form-select" onchange="this.form.submit()">
+                    @for (int y = namHienTai; y >= namHienTai - 2; y--)
+                    {
+                        <option value="@y" @(nam == y ? "selected" : "")>Năm @y</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <button type="submit" class="btn btn-admin-primary">Xem thống kê</button>
+            </div>
+            <div class="col-md-7 text-md-end small text-muted">
+                Chỉ tính các đơn ở trạng thái <strong>Hoàn thành</strong> theo tháng của Ngày hẹn (đơn đã hủy không tính).
+            </div>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Bảng thống kê doanh thu năm @nam</h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Tháng</th>
+                        <th class="text-center">Số đơn hoàn thành</th>
+                        <th class="text-end">Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">Tháng @item.Thang</td>
+                            <td class="text-center">@item.SoDon</td>
+                            <td class="text-end fw-semibold">@ChuoiHelper.DinhDangTien(item.DoanhThu)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-warning fw-bold">
+                        <td>Tổng cả năm @nam</td>
+                        <td class="text-center">@tongSoDon</td>
+                        <td class="text-end text-danger fs-6">@ChuoiHelper.DinhDangTien(tongDoanhThu)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

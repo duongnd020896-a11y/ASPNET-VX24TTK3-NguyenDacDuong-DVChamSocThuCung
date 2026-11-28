@@ -1,0 +1,15 @@
+@model System.Web.Mvc.HandleErrorInfo
+@{
+    ViewBag.Title = "Có lỗi xảy ra";
+}
+@Html.Partial("_Banner", new ViewDataDictionary { { "BannerTitle", "Có lỗi xảy ra" } })
+<section class="section-pad">
+    <div class="container">
+        <div class="patte-form-card text-center mx-auto" style="max-width: 620px;">
+            <i class="fa-solid fa-circle-exclamation text-danger mb-3" style="font-size: 52px;"></i>
+            <h3>Rất tiếc, đã có lỗi xảy ra!</h3>
+            <p class="mb-4">Hệ thống không thể xử lý yêu cầu của bạn lúc này. Vui lòng thử lại hoặc quay về trang chủ.</p>
+            <a href="@Url.Action("Index", "Home")" class="btn-patte">Về trang chủ</a>
+        </div>
+    </div>
+</section>

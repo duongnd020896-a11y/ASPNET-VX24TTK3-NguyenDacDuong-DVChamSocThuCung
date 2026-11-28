@@ -1,0 +1,33 @@
+@{
+    var title = ViewData["BannerTitle"] as string ?? (ViewBag.Title as string ?? "PetCare");
+    var parentText = ViewData["ParentText"] as string;
+    var parentUrl = ViewData["ParentUrl"] as string;
+}
+<section class="page-banner">
+    <div class="container">
+        <div class="page-banner-inner">
+            <h1 class="page-banner-title">@title</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                        <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+                    </li>
+                    @if (!string.IsNullOrEmpty(parentText))
+                    {
+                        <li class="breadcrumb-item">
+                            @if (!string.IsNullOrEmpty(parentUrl))
+                            {
+                                <a href="@parentUrl">@parentText</a>
+                            }
+                            else
+                            {
+                                <span>@parentText</span>
+                            }
+                        </li>
+                    }
+                    <li class="breadcrumb-item active" aria-current="page">@title</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</section>

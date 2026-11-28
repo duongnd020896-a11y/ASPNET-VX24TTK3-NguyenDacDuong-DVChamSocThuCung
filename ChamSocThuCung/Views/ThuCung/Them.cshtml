@@ -1,0 +1,27 @@
+@model ChamSocThuCung.Models.ViewModels.ThuCungVM
+@{
+    ViewBag.Title = "Thêm thú cưng";
+}
+@Html.Partial("_Banner", new ViewDataDictionary
+{
+    { "BannerTitle", "Thêm Thú Cưng Mới" },
+    { "ParentText", "Thú cưng" },
+    { "ParentUrl", Url.Action("Index", "ThuCung") }
+})
+
+<section class="section-pad">
+    <div class="container">
+        <div class="patte-form-card mx-auto" style="max-width: 780px;">
+            <h3>Thông Tin Thú Cưng</h3>
+            @using (Html.BeginForm("Them", "ThuCung", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("_FormThuCung", Model)
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="@Url.Action("Index", "ThuCung")" class="btn-patte-outline">Quay lại</a>
+                    <button type="submit" class="btn-patte">Lưu thú cưng</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>

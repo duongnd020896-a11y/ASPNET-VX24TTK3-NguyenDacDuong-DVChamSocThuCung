@@ -1,0 +1,102 @@
+@model ChamSocThuCung.Helpers.DanhSachPhanTrang<ChamSocThuCung.Models.NhanVien>
+@{
+    ViewBag.Title = "Quản lý nhân viên";
+    var tuKhoa = ViewBag.TuKhoa as string;
+    bool? hoatDong = ViewBag.HoatDong as bool?;
+}
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        @using (Html.BeginForm("Index", "NhanVien", new { area = "Admin" }, FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
+            <div class="col-md-5">
+                <label class="form-label fw-semibold small">Tìm kiếm</label>
+                <input type="text" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Họ tên, số điện thoại, chuyên môn..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Trạng thái</label>
+                <select name="hoatDong" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="true" @(hoatDong == true ? "selected" : "")>Đang hoạt động</option>
+                    <option value="false" @(hoatDong == false ? "selected" : "")>Ngưng hoạt động</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-admin-primary flex-grow-1">Lọc</button>
+                <a href="@Url.Action("Index", "NhanVien", new { area = "Admin" })" class="btn btn-outline-secondary" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i></a>
+                <a href="@Url.Action("Them", "NhanVien", new { area = "Admin" })" class="btn btn-success"><i class="fa-solid fa-plus me-1"></i>Thêm nhân viên</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold">Danh sách nhân viên (@Model.TongBanGhi)</h5>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="text-center py-5 text-muted">Không có nhân viên nào phù hợp.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã NV</th>
+                            <th>Họ tên</th>
+                            <th>Số điện thoại</th>
+                            <th>Chuyên môn</th>
+                            <th>Kinh nghiệm</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var nv in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-bold">#@nv.MaNhanVien</td>
+                                <td class="fw-semibold">@nv.HoTen</td>
+                                <td>@nv.SoDienThoai</td>
+                                <td>@nv.ChuyenMon</td>
+                                <td>@(nv.NamKinhNghiem.HasValue ? (nv.NamKinhNghiem.Value + " năm") : "-")</td>
+                                <td>
+                                    @if (nv.HoatDong)
+                                    {
+                                        <span class="badge bg-success">Đang hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Ngưng hoạt động</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="@Url.Action("Sua", "NhanVien", new { area = "Admin", id = nv.MaNhanVien })" class="btn btn-sm btn-outline-primary me-1">Sửa</a>
+                                    @using (Html.BeginForm("DoiTrangThai", "NhanVien", new { area = "Admin", id = nv.MaNhanVien }, FormMethod.Post, new { @class = "d-inline" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(nv.HoatDong ? "btn-outline-warning" : "btn-outline-success")">
+                                            @(nv.HoatDong ? "Ngưng hoạt động" : "Kích hoạt lại")
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-3 pb-3">
+                @Html.Partial("_PhanTrangAdmin", new System.Web.Routing.RouteValueDictionary
+                {
+                    { "Trang", Model.TrangHienTai },
+                    { "TongTrang", Model.TongTrang },
+                    { "TongBanGhi", Model.TongBanGhi },
+                    { "UrlTemplate", Url.Action("Index", "NhanVien", new { area = "Admin", tuKhoa = tuKhoa, hoatDong = hoatDong, trang = "__PAGE__" }) }
+                })
+            </div>
+        }
+    </div>
+</div>

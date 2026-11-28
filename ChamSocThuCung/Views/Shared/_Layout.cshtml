@@ -1,0 +1,240 @@
+@{
+    var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+    var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+    bool daDangNhap = Request.IsAuthenticated;
+    bool laQuanTri = User.IsInRole("QuanTri");
+    bool laKhachHang = User.IsInRole("KhachHang");
+    var hoTen = Session["HoTen"] as string;
+    if (string.IsNullOrEmpty(hoTen))
+    {
+        hoTen = laQuanTri ? "Quản trị viên" : "Khách hàng";
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - PetCare Tại Nhà</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" type="text/css" href="@Url.Content("~/Content/patte/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/patte/css/owl.carousel.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/patte/css/owl.theme.default.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/patte/css/fontawesome.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/patte/css/style.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/patte/css/responsive.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/patte/css/color.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/site-custom.css")?v=2" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="@Url.Action("Index", "Home")" class="header-logo">
+                    <img src="@Url.Content("~/Content/patte/img/logo.png")" alt="PetCare Logo" />
+                </a>
+
+                <nav class="header-nav d-none d-lg-block">
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="@Url.Action("Index", "Home")" class="@(controller == "Home" ? "active" : "")">Trang chủ</a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("Index", "DichVu")" class="@(controller == "DichVu" ? "active" : "")">Dịch vụ</a>
+                        </li>
+                        @if (laKhachHang)
+                        {
+                            <li>
+                                <a href="@Url.Action("Index", "ThuCung")" class="@(controller == "ThuCung" ? "active" : "")">Thú cưng</a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Tao", "DatLich")" class="@(controller == "DatLich" ? "active" : "")">Đặt lịch</a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Index", "DonCuaToi")" class="@(controller == "DonCuaToi" ? "active" : "")">Đơn của tôi</a>
+                            </li>
+                        }
+                        else if (laQuanTri)
+                        {
+                            <li>
+                                <a href="@Url.Action("Index", "Don", new { area = "Admin" })">Quản trị hệ thống</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+
+                <div class="header-right">
+                    @if (daDangNhap)
+                    {
+                        <div class="dropdown d-none d-sm-inline-block">
+                            <button class="btn-user-dropdown dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-circle-user"></i>
+                                <span>@hoTen</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                @if (laQuanTri)
+                                {
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Don", new { area = "Admin" })"><i class="fa-solid fa-sliders me-2"></i>Trang quản trị</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li><a class="dropdown-item" href="@Url.Action("HoSo", "TaiKhoan")"><i class="fa-regular fa-id-card me-2"></i>Hồ sơ cá nhân</a></li>
+                                <li><a class="dropdown-item" href="@Url.Action("DoiMatKhau", "TaiKhoan")"><i class="fa-solid fa-key me-2"></i>Đổi mật khẩu</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    @using (Html.BeginForm("DangXuat", "TaiKhoan", FormMethod.Post, new { @class = "m-0" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</button>
+                                    }
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="header-auth d-none d-sm-flex align-items-center">
+                            <a href="@Url.Action("DangNhap", "TaiKhoan")" class="auth-link">Đăng nhập</a>
+                            <span class="auth-divider">/</span>
+                            <a href="@Url.Action("DangKy", "TaiKhoan")" class="auth-link">Đăng ký</a>
+                        </div>
+                    }
+
+                    @if (!laQuanTri)
+                    {
+                        <a href="@Url.Action("Tao", "DatLich")" class="btn-nav-book d-none d-md-inline-flex">
+                            <i class="fa-regular fa-calendar-check"></i> Đặt lịch ngay
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Index", "Don", new { area = "Admin" })" class="btn-nav-book d-none d-md-inline-flex">
+                            <i class="fa-solid fa-sliders"></i> Quản lý đơn
+                        </a>
+                    }
+
+                    <div class="bar-menu d-lg-none" title="Mở menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-nav hmburger-menu" id="mobile-nav" style="display:none;">
+            <div class="res-log">
+                <a href="@Url.Action("Index", "Home")">
+                    <img src="@Url.Content("~/Content/patte/img/logo-w.png")" alt="PetCare Logo" />
+                </a>
+            </div>
+            <ul>
+                <li><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                <li><a href="@Url.Action("Index", "DichVu")">Dịch vụ</a></li>
+                @if (laKhachHang)
+                {
+                    <li><a href="@Url.Action("Index", "ThuCung")">Thú cưng của tôi</a></li>
+                    <li><a href="@Url.Action("Tao", "DatLich")">Đặt lịch chăm sóc</a></li>
+                    <li><a href="@Url.Action("Index", "DonCuaToi")">Đơn của tôi</a></li>
+                }
+                else if (laQuanTri)
+                {
+                    <li><a href="@Url.Action("Index", "Don", new { area = "Admin" })">Quản trị hệ thống</a></li>
+                }
+                @if (daDangNhap)
+                {
+                    <li><a href="@Url.Action("HoSo", "TaiKhoan")">Hồ sơ cá nhân</a></li>
+                    <li><a href="@Url.Action("DoiMatKhau", "TaiKhoan")">Đổi mật khẩu</a></li>
+                    <li class="mt-3">
+                        @using (Html.BeginForm("DangXuat", "TaiKhoan", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-light rounded-pill px-4">Đăng xuất (@hoTen)</button>
+                        }
+                    </li>
+                }
+                else
+                {
+                    <li><a href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a></li>
+                    <li><a href="@Url.Action("DangKy", "TaiKhoan")">Đăng ký tài khoản</a></li>
+                }
+            </ul>
+            <a href="JavaScript:void(0)" id="res-cross"></a>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-xl-4 col-lg-6">
+                    <div class="logo">
+                        <a href="@Url.Action("Index", "Home")">
+                            <img src="@Url.Content("~/Content/patte/img/logo.png")" alt="PetCare Logo" />
+                        </a>
+                        <p>Dịch vụ chăm sóc thú cưng tận nhà chuyên nghiệp. Nhân viên đến đúng giờ, an toàn, tận tâm cho chó mèo của bạn.</p>
+                        <div class="phone">
+                            <i class="fa-solid fa-envelope" style="color:#fa441d;"></i>
+                            <a href="mailto:cskh@petcare.vn">cskh@petcare.vn</a>
+                        </div>
+                        <div class="phone d-flex align-items-center">
+                            <i class="fa-solid fa-location-dot" style="color:#fa441d;"></i>
+                            <p>123 Nguyễn Văn Cừ, Quận 5, TP. Hồ Chí Minh</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-lg-6">
+                    <div class="widget-title">
+                        <h3>Liên kết nhanh</h3>
+                        <div class="boder"></div>
+                        <ul>
+                            <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                            <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("Index", "DichVu")">Danh sách dịch vụ</a></li>
+                            @if (laKhachHang)
+                            {
+                                <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("Tao", "DatLich")">Đặt lịch tại nhà</a></li>
+                                <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("Index", "ThuCung")">Hồ sơ thú cưng</a></li>
+                                <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("Index", "DonCuaToi")">Đơn của tôi</a></li>
+                            }
+                            else
+                            {
+                                <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("DangNhap", "TaiKhoan")">Đăng nhập</a></li>
+                                <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("DangKy", "TaiKhoan")">Đăng ký tài khoản</a></li>
+                                <li><i class="fa-solid fa-angle-right"></i><a href="@Url.Action("QuenMatKhau", "TaiKhoan")">Quên mật khẩu</a></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-lg-6">
+                    <div class="working-hours">
+                        <div class="widget-title">
+                            <h3>Khung giờ phục vụ</h3>
+                            <div class="boder"></div>
+                            <div class="working-time">
+                                <h6 class="pt-0">Thứ 2 - Chủ nhật <span>08:00 - 19:00</span></h6>
+                                <h6>5 khung giờ cố định <span>2 giờ / ca</span></h6>
+                                <div class="call-us">
+                                    <img src="@Url.Content("~/Content/patte/img/hadphon.png")" alt="Hỗ trợ" />
+                                    <div>
+                                        <a href="tel:0900000000">0900 000 000</a>
+                                        <span>Thanh toán tiền mặt khi hoàn thành</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>PetCare Tại Nhà - Hệ thống đặt dịch vụ chăm sóc thú cưng tại nhà &copy; @DateTime.Now.Year</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="@Url.Content("~/Content/patte/js/jquery-3.6.0.min.js")"></script>
+    <script src="@Url.Content("~/Content/patte/js/bootstrap.bundle.min.js")"></script>
+    <script src="@Url.Content("~/Content/patte/js/owl.carousel.min.js")"></script>
+    <script src="@Url.Content("~/Content/patte/js/custom.js")?v=2"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

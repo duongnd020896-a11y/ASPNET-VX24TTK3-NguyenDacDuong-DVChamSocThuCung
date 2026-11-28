@@ -1,0 +1,55 @@
+@model ChamSocThuCung.Models.ViewModels.DichVuVM
+@{
+    var dsLoaiDv = new SelectList(new[] { "Tắm", "Cắt tỉa", "Y tế", "Trông giữ" }, Model.LoaiDichVu);
+    var dsLoaiPet = new SelectList(new[] { "Tất cả", "Chó", "Mèo" }, Model.LoaiThuCungApDung);
+}
+@Html.Partial("~/Views/Shared/_LoiBieuMau.cshtml")
+
+<div class="row g-3">
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.TenDichVu, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.TenDichVu, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.TenDichVu)
+    </div>
+    <div class="col-md-3">
+        @Html.LabelFor(m => m.LoaiDichVu, new { @class = "form-label fw-semibold" })
+        @Html.DropDownListFor(m => m.LoaiDichVu, dsLoaiDv, new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.LoaiDichVu)
+    </div>
+    <div class="col-md-3">
+        @Html.LabelFor(m => m.LoaiThuCungApDung, new { @class = "form-label fw-semibold" })
+        @Html.DropDownListFor(m => m.LoaiThuCungApDung, dsLoaiPet, new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.LoaiThuCungApDung)
+    </div>
+    <div class="col-md-4">
+        @Html.LabelFor(m => m.Gia, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.Gia, new { @class = "form-control", type = "number", min = "0", step = "1000" })
+        @Html.ValidationMessageFor(m => m.Gia)
+    </div>
+    <div class="col-md-4">
+        @Html.LabelFor(m => m.ThoiLuongPhut, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.ThoiLuongPhut, new { @class = "form-control", type = "number", min = "1", max = "120" })
+        @Html.ValidationMessageFor(m => m.ThoiLuongPhut)
+    </div>
+    <div class="col-md-4">
+        <label class="form-label fw-semibold">Hình ảnh dịch vụ (tải lên mới)</label>
+        <input type="file" name="TepHinhAnh" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+        @Html.HiddenFor(m => m.HinhAnh)
+    </div>
+    <div class="col-12">
+        @Html.LabelFor(m => m.LuuYTruocKhiDat, new { @class = "form-label fw-semibold" })
+        @Html.TextBoxFor(m => m.LuuYTruocKhiDat, new { @class = "form-control", placeholder = "Những điều khách cần chuẩn bị trước khi nhân viên đến..." })
+        @Html.ValidationMessageFor(m => m.LuuYTruocKhiDat)
+    </div>
+    <div class="col-12">
+        @Html.LabelFor(m => m.MoTa, new { @class = "form-label fw-semibold" })
+        @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control", rows = 4 })
+        @Html.ValidationMessageFor(m => m.MoTa)
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.HoatDong, new { @class = "form-check-input" })
+            @Html.LabelFor(m => m.HoatDong, new { @class = "form-check-label fw-semibold" })
+        </div>
+    </div>
+</div>
